@@ -1,0 +1,29 @@
+@font-face {
+  font-family: Manrope; font-style: normal; font-weight: 400;
+  src: url("../fonts/Manrope_400Regular.ttf") format("truetype"); font-display: swap;
+}
+@font-face {
+  font-family: Manrope; font-style: normal; font-weight: 700;
+  src: url("../fonts/Manrope_700Bold.ttf") format("truetype"); font-display: swap;
+}
+@font-face {
+  font-family: Cormorant; font-style: normal; font-weight: 400;
+  src: url("../fonts/cormorant/CormorantGaramond_400Regular.ttf") format("truetype"); font-display: swap;
+}
+*{box-sizing:border-box}
+body{margin:auto;min-height:100vh;min-height:100svh;width:min(87%,1420px);display:flex;flex-direction:column;background:#f6f5f0;color:#191919;font:400 16px Manrope,Arial,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:clamp(22px,4vh,44px) 0;color:#64635f;font-size:14px}
+header{border-bottom:1px solid #d5d4ce}
+footer{border-top:1px solid #d5d4ce}
+button,a{font:inherit;color:inherit;cursor:pointer;background:none;border:none;padding:0;text-decoration:none}
+button[aria-pressed=true],a:hover,button:hover{color:#263fc4}
+header button{padding:12px 7px;font-weight:700}
+main{margin:auto 0;padding:72px 0 42px;text-align:center}
+h1{font:400 min(12vw,192px)/.98 Cormorant,Georgia,serif;letter-spacing:-.05em;margin:0}
+p{font-size:clamp(16px,1.52vw,25px);margin:24px auto 0;color:#504e49;letter-spacing:-.015em;text-wrap:balance}
+#email{display:inline-block;font-size:clamp(20px,2.1vw,36px);color:#263fc4;letter-spacing:-.03em;margin-top:clamp(44px,8vh,100px)}
+#email:hover{text-decoration:underline;text-underline-offset:6px}
+.links{display:flex;justify-content:center;align-items:center;gap:25px;font-size:14px;margin-top:14px}
+.links>*{display:inline-block;padding:13px 0;text-decoration:underline;text-decoration-color:#b7b6af;text-underline-offset:5px}
+output{display:block;min-height:30px;color:#263fc4;font-size:14px}
+@media(max-width:620px){h1{font-size:22vw;line-height:.88}p{max-width:18em}footer,.links{font-size:12px}.links{gap:16px;flex-wrap:wrap}main{padding:44px 0 14px}img{width:32px;height:auto}}
