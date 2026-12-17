@@ -125,9 +125,8 @@ h1 {
   letter-spacing: -.052em;
 }
 h1 span { display: block }
-.fields { gap: .8em; color: var(--secondary); font-size: clamp(16px,1.45vw,25px); letter-spacing: -.02em }
-.fields::before { content: ""; order: 1; width: .18em; height: .18em; border-radius: 50%; background: var(--accent) }
-.fields span + span { order: 2 }
+.fields { gap: .45em; color: var(--secondary); font-size: clamp(16px,1.45vw,25px); letter-spacing: -.02em }
+.fields .dot { color: var(--accent); font-weight: 700 }
 .contact {
   align-self: start;
   position: relative;
@@ -163,7 +162,7 @@ footer .icon { width: 1.3em; height: 1.3em }
 
 @media (max-width: 960px) {
   body { width: 89% }
-  .fields { font-size: clamp(14px,1.78vw,16px) }
+  .fields { gap: .33em; font-size: clamp(13px,1.78vw,16px) }
   .controls { gap: 12px }
   .contact { font-size: 20px }
 }
@@ -179,7 +178,7 @@ footer .icon { width: 1.3em; height: 1.3em }
   .role { font-size: clamp(14px,3vw,17px) }
   .role::before { display: none }
   h1 { font-size: clamp(64px,min(22vw,11svh),128px); margin: .17em 0 .24em }
-  .fields { font-size: clamp(14px,3.8vw,19px) }
+  .fields { gap: .28em; font-size: clamp(12.5px,3.8vw,19px) }
   .sail { width: min(85%,38svh); margin: clamp(18px,3.4svh,40px) 0 clamp(12px,2.4svh,32px) }
   .contact { margin: 0 -12px 0 0; font-size: clamp(19px,5.3vw,25px); gap: 3px }
   output { width: max-content; left: 50%; transform: translateX(-50%); font-size: 12px }
@@ -194,7 +193,7 @@ footer .icon { width: 1.3em; height: 1.3em }
   .sail { width: min(100%, 74vh) }
   .contact { margin-top: 24px }
   h1 { font-size: min(10.6vw, 16.3vh, 132px) }
-  .fields { font-size: clamp(14px, 1.5vw, 18px) }
+  .fields { font-size: clamp(13px, 1.65vw, 18px) }
   .role { font-size: 15px }
   .contact { font-size: clamp(19px, 1.9vw, 23px) }
 }
@@ -219,4 +218,12 @@ footer .icon { width: 1.3em; height: 1.3em }
   .fields { font-size: 14px }
   .sail { width: min(100%, 70vh); margin: 0 }
   h1 { font-size: min(10vw, 15vh) }
+}
+@media (min-width: 600px) and (max-width: 740px) and (max-height: 500px) {
+  main { grid-template-columns: 56% 44% }
+  .fields { font-size: clamp(13px,2.1vw,14px) }
+}
+@media (max-width: 319px) {
+  .fields { flex-direction: column; gap: 0 }
+  .fields .dot { display: none }
 }
