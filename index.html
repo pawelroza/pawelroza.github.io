@@ -1,26 +1,63 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Павел Розанов</title>
-<link rel="icon" href="assets/brand/PR_05_cobalt.svg">
-<link rel="stylesheet" href="assets/css/styles.css?v=061">
-<script src="assets/js/app.js?v=06"></script>
-</head><body>
-<header><img class="brand-mark" width="39" height="43" src="assets/brand/PR_05_cobalt.svg" alt="PR">
-<div class="header-controls">
-  <div class="language-switch"><button lang="ru" aria-pressed="true">RU</button> / <button lang="en" aria-pressed="false">EN</button></div>
-  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема">
-    <svg class="moon-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11.1 11.1Z"/></svg>
-    <svg class="sun-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
-  </button>
-</div></header>
-<main>
-<h1 data-en="Pavel Rozanov">Павел Розанов</h1>
-<p data-en="R&amp;D Producer · Laser Physics · Engineering">R&amp;D-продюсер · Лазерная физика · Инженерия</p>
-<a id="email" href="mailto:pa.rozanov@yandex.ru">pa.rozanov@yandex.ru</a>
-<div class="links"><button id="copy" data-en="Copy email">Скопировать почту</button>
-<a id="save" download="Pavel-Rozanov.vcf" data-en="Save contact">Сохранить контакт</a></div>
-<output aria-live="polite"></output>
-</main>
-<footer><span data-en="Saint Petersburg">Санкт-Петербург</span><span>pavelrozanov.com</span></footer>
-</body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Павел Розанов</title>
+  <meta name="description" content="Павел Розанов, R&amp;D-продюсер. Лазерная физика и инженерия. Санкт-Петербург.">
+  <link rel="icon" href="assets/brand/PR_05_cobalt.svg">
+  <link rel="preload" href="assets/fonts/cormorant/CormorantGaramond_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="assets/js/app.js?v=07"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=07">
+</head>
+<body>
+  <header>
+    <svg class="brand-mark" width="40" height="44" viewBox="0 0 250 275" role="img" aria-label="PR" fill="currentColor">
+      <path d="M0 0 H160 C210 0 250 35 250 82 C250 129 210 163 160 163 H21 V275 H0 V143 H160 C199 143 229 116 229 82 C229 48 199 20 160 20 H0 Z"/>
+      <path d="M135 188 H163 L250 275 H223 Z"/>
+    </svg>
+    <div class="controls">
+      <div class="language-switch">
+        <button lang="ru" aria-label="Русский" aria-pressed="true">RU</button>
+        <span aria-hidden="true">/</span>
+        <button lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <button id="theme-toggle" aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема">
+        <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11.1 11.1Z"/></svg>
+        <svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 1.8v2.3m0 15.8v2.3M1.8 12h2.3m15.8 0h2.3M4.8 4.8l1.6 1.6m11.2 11.2 1.6 1.6m0-14.4-1.6 1.6M6.4 17.6l-1.6 1.6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="identity">
+      <p class="role" data-en="R&amp;D Producer">R&amp;D-продюсер</p>
+      <h1><span data-en="Pavel">Павел</span> <span data-en="Rozanov">Розанов</span></h1>
+      <p class="fields"><span data-en="Laser Physics">Лазерная физика</span><span data-en="Engineering">Инженерия</span></p>
+    </div>
+    <div class="optics" aria-hidden="true">
+      <img width="1500" height="1200" src="assets/images/optics-day.webp" alt="">
+      <img width="1500" height="1200" src="assets/images/optics-night.webp" class="night" alt="">
+      <div class="beam"><i></i><i></i><i></i></div>
+    </div>
+    <div class="contact">
+      <a id="email" href="mailto:pa.rozanov@yandex.ru">pa.rozanov@yandex.ru</a>
+      <button id="copy" aria-label="Скопировать почту" title="Скопировать почту">
+        <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.25"/><path d="M4.75 16a2 2 0 0 1-1.25-1.86V5.25A2.25 2.25 0 0 1 5.75 3h8.5a2 2 0 0 1 1.9 1.37"/></svg>
+      </button>
+      <output aria-live="polite"></output>
+    </div>
+  </main>
+
+  <footer>
+    <div class="location">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19.5 10c0 5.3-7.5 12-7.5 12S4.5 15.3 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.65"/></svg>
+      <span data-en="Saint Petersburg">Санкт-Петербург</span>
+    </div>
+    <a id="save" download="Pavel-Rozanov.vcf">
+      <span data-en="Save contact">Сохранить контакт</span>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.5v13m-5-5 5 5 5-5M4 16.5v3A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg>
+    </a>
+  </footer>
+</body>
+</html>
