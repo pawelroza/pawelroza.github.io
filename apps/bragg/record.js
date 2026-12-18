@@ -1,0 +1,238 @@
+const $=id=>document.getElementById(id),groups=[
+['Стекло и стенд',['glass','n стекла при записи',''],['L','Плечо L, см',22],['a','Коэффициент a',1.4835694],['b','b, нм²',4341.674]],
+['Апертура торца',['T','Ширина T, мм',6],['h','Глубина h, мм',10],['beam','Пучок D, мм',2]],
+['Призмы и иммерсия',['l','n левой призмы',1.4438],['r','n правой призмы',1.4467],['A','A слева, °',45],['B','A справа, °',45],['c','n жидкости при λ',''],['gap','Толщина слоя, мкм','']],
+['Экспозиция',['p','P слева, мкВт',20],['u','P справа, мкВт',20],['D','Пятно дозы, мм',20],['F','Доза, мДж/см²',10]]]
+const hints=['При пустом n используем дисперсию из исходного расчёта. Оба плеча стола одинаковы.','Пример размеров. T — чистая ширина между рабочими гранями. h — от торца до центра записи. D измеряется в воздухе поперёк пучка.','A — острый угол между входной и контактной гранями. Для бензилового спирта n²⁰ᴰ ≈ 1,539 при 589 нм. На 325 нм введите отдельное значение. Пустое поле n жидкости оставляет проверку жидкости открытой. Толщина указана для одного слоя с каждой стороны.','Замените примеры измерениями.']
+const fields=[['period','',1],['z','',325],...groups.flatMap(g=>g.slice(1))];
+$('extra').innerHTML=groups.map(([name,...rows],i)=>'<details id="group'+i+'" '+(i===2&&window.innerWidth>780?'open':'')+'><summary>'+name+'</summary>'+rows.map(([k,label,v])=>'<label>'+label+'<input autocomplete="off" inputmode="decimal" id="'+k+'" value="'+v+'"></label>').join('')+(i===2?'<label>Контакт<select id="medium"><option value="ba">Бензиловый спирт</option><option value="other">Другая жидкость</option><option value="air">Воздух</option><option value="direct">Без прослойки</option></select></label>':'')+'<small>'+hints[i]+'</small></details>').join('')
+const {PI,sin,cos,tan,asin,sqrt,abs,min,max}=Math,R=PI/180,as=x=>asin(x)/R,fmt=(v,n=3)=>v.toFixed(n).replace('.',','),ang=x=>fmt(x)+'°',cards=a=>a.map(([name,v])=>'<span>'+name+'<b>'+v+'</b></span>').join('');
+const f=x=>fmt(abs(x)<.00005?0:x,4)+'°',valid=x=>Number.isFinite(x)&&x>0;
+const names={edge:'Один полированный торец',face:'Противоположные грани',prism:'Две контактные призмы'};
+function solve(input,unit,method){
+let medium=input.medium||'ba',label={ba:'Бензиловый спирт',air:'Воздух',other:'Иммерсионная жидкость',direct:'Прямой оптический контакт'}[medium];
+let {period,z,glass,L,l,r,A,B,c,a,b,T,h,beam}=input;
+if(!valid(period)||!valid(z))throw 'Введите положительный период или частоту и длину волны записи.';
+let m=glass===null?a+b/z**2:glass;
+if(!Number.isFinite(m)||m<=1)throw 'Уточните показатель стекла или коэффициенты дисперсии.';
+let P=unit==='um'?period*1000:unit==='freq'?1e6/period:period,u=z/(2*P),s=u/m;
+if(!(s>0&&s<=1+1e-14))throw 'Период недостижим в этом стекле. При λ = '+fmt(z,2)+' нм минимальный период равен '+fmt(z/(2*m),6)+' нм.';
+let theta=as(min(1,s)),q=sqrt(max(0,m*m-u*u)),alpha=u<1?as(u):null;
+if(medium==='air') c=1;
+if(medium==='direct') c=null;
+let missing=c===null&&medium!=='direct',pass=medium==='direct'||(!missing&&valid(c)&&c>=1&&c>q);
+let angle=(medium==='direct'||!pass)?null:as(q/c),gap=input.gap;
+let shift=angle!==null&&Number.isFinite(gap)&&gap>=0?gap*tan(angle*R):null;
+let layer={medium,label,c,missing,pass,angle,gap,shift};
+let options={edge:{},prism:{},face:{}};
+let g0=q<1?90-as(q):null;
+options.edge=u<1?{g:alpha,msg:'Нужен полированный торец под 90° к рабочей грани.'}:{reason:'При вводе из воздуха требуется Λ > '+fmt(z/2,4)+' нм.'};
+options.face=q<1?{g:g0,msg:'Без призм, угол к каждой нормали '+f(90-g0)+'.'}:{reason:'Для прямого ввода из воздуха нужно q < 1. Сейчас q = '+fmt(q,6)+'.'};
+function arm(N,A,side){
+if(!valid(N)||N<=1||!valid(A)||A>=90)throw 'Проверьте показатели и острые углы граней обеих призм.';
+if(q>=N)throw side+' призма не подходит. Требуется n > '+fmt(q,6)+'.';
+let r=as(q/N),j=r-A,h=N*sin(j*R);
+if(abs(h)>=1)throw side+' призма не допускает ввода из воздуха через заданную грань.';
+let e=as(h),g=90-A-e;if(!(g>0&&g<90))throw side+' призма требует изменения угла граней или разводки пучков.';
+return {N,A,r,j,e,g}}
+try{
+if(q>=max(l,r))throw 'Для обеих призм требуется n > '+fmt(q,6)+'. Введены '+fmt(l,4)+' и '+fmt(r,4)+'. Изменение угла граней не поможет.';
+let left=arm(l,A,'Левая'),right=arm(r,B,'Правая');
+if(!missing&&!pass)throw 'Проверьте контактный слой. Требуется n ≥ 1 и n > '+fmt(q,6)+'.';
+options.prism={left,right,msg:missing?'Углы рассчитаны при условии n жидкости > '+fmt(q,6)+'. Введите n при записи для проверки.':'Геометрия допускает ввод через заданные границы.'}
+}catch(e){options.prism={reason:String(e)}}
+let preferred=['prism','edge','face'].find(k=>!options[k].reason);
+let key=method==='auto'?preferred:method;
+let base={layer,options,preferred,key,z,P,theta,m,q,L,u};
+if(!key||options[key].reason)return {...base,blocked:true};
+let armset=options[key],left=armset.left||{g:armset.g},right=armset.right||{g:armset.g},beta=left.g+right.g,psi=(left.g-right.g)/2,d=valid(L)?L/sqrt(2):NaN,H=d/tan(beta*R/2);
+let fit=null
+if(key==='edge'&&[h,T,beam].every(valid)){
+let offset=h*tan(theta*R),width=2*offset+beam/cos(alpha*R),back=offset/tan(alpha*R);
+fit={T,h,beam,offset,width,back,maxD:max(0,(T-2*offset)*cos(alpha*R)),maxH:max(0,(T-beam/cos(alpha*R))/(2*tan(theta*R))),entry:d+H-back/10,center:d+H+(h-back)/10,works:width<=T+1e-10,room:!valid(L)||back<10*H}
+}
+return {...base,left,right,beta,psi,d,H,fit}
+}
+const blue='#263fc4',teal='#087d72',navy='#191919',gray='#585966',amber='#a05714',faint='#c7d7e1';
+function canvas(h){
+let buf='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="'+h+'" viewBox="0 0 900 '+h+'" style="font-family:Arial,sans-serif;background:white"><rect width="900" height="'+h+'" fill="white"/>';
+const poly=(a,c,s=c,w=1)=>buf+='<polygon points="'+a.join(' ')+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>',line=([x,y],[u,v],c=navy,w=2,d='')=>buf+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>',txt=(x,y,t,c=navy,z=17,a='middle',bold=0)=>buf+='<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="'+c+'" font-size="'+z+'" font-weight="'+(bold?700:400)+'">'+t+'</text>',dot=([x,y],c=navy,r=5)=>buf+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',
+arrow=(p,q,c,f=.57,w=3)=>{line(p,q,c,w);let x=p[0]+(q[0]-p[0])*f,y=p[1]+(q[1]-p[1])*f,a=Math.atan2(q[1]-p[1],q[0]-p[0]),u=cos(a),v=sin(a);poly([[x+7*u,y+7*v],[x-6*u-5*v,y-6*v+5*u],[x-6*u+5*v,y-6*v-5*u]],c)},
+arc=(p,r,b,e,c)=>{let pt=a=>[p[0]+r*cos(a*R),p[1]+r*sin(a*R)];buf+='<path d="M'+pt(b)+' A '+r+' '+r+' 0 0 1 '+pt(e)+'" stroke="'+c+'" stroke-width="2" fill="none"/>'};
+return {poly,line,txt,dot,arrow,arc,end:()=>buf+'</svg>'}}
+function plan({L,d,H,beta,psi,w,z}){
+let {poly,line,txt,dot,arrow,arc,end}=canvas(484),k=340/max(L,(d+H)/sqrt(2)),a=L*k,b=(d+H)*k/sqrt(2),X=87,Y=81,O=[X,Y],U=[X+a,Y],V=[X,Y+a],M=[X+a/2,Y+a/2],P=[X+b,Y+b],pt=(p,l,u)=>[p[0]+l*cos(u*R),p[1]+l*sin(u*R)];
+line(U,V,faint,1.6,'6 5');line(O,P,gray,1.6,'6 5');
+arrow(O,U,teal);arrow(O,V,blue);arrow(V,P,blue);arrow(U,P,teal);
+let tilt=45-beta/2;for(let [p,u] of [[U,(90-tilt)/2],[V,(90+tilt)/2]]){line(pt(p,-22,u),pt(p,22,u),navy,7)}
+poly([[X-11,Y-11],[X+11,Y-11],[X+11,Y+11],[X-11,Y+11]],'#e4f0f8',navy,2);line([X-11,Y-11],[X+11,Y+11]);
+txt(X-18,Y-19,'O',navy,18,'middle',1);if(a>85){txt(X+a/2,Y-13,'L',teal);txt(X-14,Y+a/2,'L',blue)}txt(U[0]+10,Y-29,'Зп',teal,18,'middle',1);txt(X-28,V[1]+14,'Зл',blue,18,'middle',1);
+if(a>85){dot(M,gray,4);txt(M[0]+10,M[1]-12,'M',gray)}dot(P,navy);txt(P[0]+13,P[1]+22,'P',navy,18,'middle',1);
+if(a>100)txt(X+a/4-10,Y+a/4+14,'d',gray);
+if(b-a/2>90){if(beta>23)txt((M[0]+P[0])/2-12,(M[1]+P[1])/2+16,'H',gray);arc(P,58,225-beta/2,225+beta/2,amber);if(beta>27)txt(P[0]-38,P[1]-22,'β',amber,19);else txt(P[0]-60,P[1]-12,'β',amber,18)}
+line([503,40],[503,449],faint,1);txt(539,53,'Вид сверху',navy,22,'start',1);txt(539,84,'Запись '+fmt(z,2)+' нм',gray,17,'start');
+let rows=[['Зеркало Зл',ang((135-beta/2)/2)],['Зеркало Зп',ang((45+beta/2)/2)],['Стекло',ang(45+psi)],['Плечо L',fmt(L)+' см'],['OP',fmt(d+H)+' см'],['Угол β',ang(beta)]];
+rows.forEach(([s,v],i)=>{let y=131+37*i;txt(539,y,s,gray,17,'start');txt(856,y,v,navy,18,'end',1);line([539,y+10],[856,y+10],faint,1)});
+txt(539,373,'Зл — левое зеркало',blue,17,'start',1);txt(539,401,'Зп — правое зеркало',teal,17,'start',1);txt(539,438,'Углы от горизонтали по часовой.',gray,16,'start');return end()}
+function block({left,right,theta,q,P,beta,layer}){
+let {poly,line,txt,dot,arrow,arc,end}=canvas(460),h=38,mid=315,sy=h/tan(theta*R);
+let size=max(...[left,right].map(v=>sy+138*cos(v.r*R)+138*sin(v.r*R)/tan(v.A*R))),k=min(1,222/size);
+h*=k;sy*=k;
+let liquid=layer.medium!=='direct',w=liquid?min(16,layer.angle===null?16:37/max(1e-8,tan(layer.angle*R))):0;
+let lift=layer.angle===null?0:w*tan(layer.angle*R);
+for(let s of [-1,1])if(liquid){
+let gx=450+s*h,px=gx+s*w;
+poly([[gx,85],[px,85],[px,374],[gx,374]],'#ffda83','#c18926',1);
+line([px,85],[450+s*99,57],amber,1.3);
+}
+if(liquid)txt(450,52,layer.label+'   × 2',amber,16,'middle',1);
+poly([[450-h,63],[450+h,63],[450+h,374],[450-h,374]],'#f7edd6','#c4a26c',1.5);
+for(let x=450-h+6;x<450+h-2;x+=6)line([x,275],[x,356],'#c7964c',1.1);
+for(let [s,v,c,name] of [[-1,left,blue,'Левая призма'],[1,right,teal,'Правая призма']]){
+let W=450+s*(h+w),U=[W,mid-sy-lift],G=[450+s*h,mid-sy],x=138*k*sin(v.r*R),y=138*k*cos(v.r*R),E=[W+s*x,U[1]-y],top=E[1]-x/tan(v.A*R),extra=min(290-x, (374-E[1])*tan(v.A*R)),outer=W+s*(x+extra),base=E[1]+extra/tan(v.A*R);
+poly([[W,top],[outer,base],[outer,374],[W,374]],s<0?'#e1edfc':'#dbf2ee',c,1.4);
+let len=min((E[1]-47)/cos(v.g*R),(s<0?E[0]-36:864-E[0])/sin(v.g*R));
+let src=[E[0]+s*len*sin(v.g*R),E[1]-len*cos(v.g*R)];
+line([E[0]+s*80*cos(v.A*R),E[1]-80*sin(v.A*R)],[E[0]-s*60*cos(v.A*R),E[1]+60*sin(v.A*R)],gray,1.5,'5 4');
+line([W+s*104,U[1]],[W,U[1]],gray,1.5,'5 4');
+arrow(src,E,c);arrow(E,U,c,.52);if(liquid)line(U,G,c,2.7,layer.missing?'3 3':'');line(G,[450,mid],c,3);dot(E,c,4);
+txt(450+s*304,30,name,c,19,'middle',1);
+txt(450+s*354,258,'ε = '+ang(v.e),c,17);txt(450+s*354,288,'r = '+ang(v.r),c,17);txt(450+s*354,318,'γ = '+ang(v.g),c,17);
+}
+dot([450,mid],amber,5);txt(450,24,'Стекло',navy,19,'middle',1);
+txt(450,409,'Внутри стекла угол между пучками равен '+ang(2*theta),navy,18,'middle',1);txt(450,440,'Период Λ = '+fmt(P,3)+' нм. '+(liquid?(layer.missing?'Пунктир в жидкости условный. Уточните n при записи.':'Толщина слоя иммерсии показана условно.'):'Штриховка показывает плоскости решётки.'),gray,16);
+return end()}
+function edgePlot({P,z,m,theta,beta,fit}){
+let a=beta/2,{poly,line,txt,dot,arrow,arc,end}=canvas(408),X=326,Y=201;
+let span=min(294,77/max(1e-14,tan(theta*R))),dy=span*tan(theta*R),C=X+span;
+let half=fit?max(36,min(107,span*fit.T/(2*fit.h))):max(76,dy+24),th=max(dy+13,half),exit=min(823,C+min(145,span*.7));
+let w=fit?span*fit.beam/(2*fit.h*cos(a*R)):0;let len=min(279,(115-dy)/max(1e-15,tan(a*R))),xb=X-len;
+txt(28,32,'Запись  '+fmt(z,1)+' нм',navy,20,'start',1);txt(873,32,'Период  '+fmt(P,3)+' нм',navy,20,'end',1);
+line([28,47],[872,47],faint,1);
+poly([[X,Y-th],[837,Y-th],[837,Y+th],[X,Y+th]],'#f2f7fb','#b5c9db',1.3);
+for(let s of [-1,1])line([X,Y+s*th],[837,Y+s*th],navy,3);
+line([X,Y-th],[X,Y+th],amber,4);
+line([25,Y],[844,Y],gray,1.3,'7 5');
+txt(29,78,'Воздух',gray,17,'start',1);txt(X+19,78,'Стекло    n = '+fmt(m,5),navy,17,'start',1);
+if(fit&&fit.works&&w<70&&dy+w<=th+.1){
+for(let sign of [-1,1]){
+let y=Y+sign*dy,ys=y+sign*len*tan(a*R),col=sign===1?'#195bbb16':'#00857718';
+if(abs(ys-Y)+w<146)poly([[xb,ys-w],[X,y-w],[C,Y-w],[C,Y+w],[X,y+w],[xb,ys+w]],col,'none',0)
+else poly([[X,y-w],[C,Y-w],[C,Y+w],[X,y+w]],col,'none',0)
+}}
+for(let k=-4;k<=4;k++)line([C-min(51,span*.46),Y+k*5],[C+min(51,span*.46),Y+k*5],'#bf7924',1.7)
+for(let [s,col] of [[-1,teal],[1,blue]]){
+let y=Y+s*dy,E=[X,y],p=[xb,y+s*len*tan(a*R)];
+line([X-min(190,len),y],[X+min(95,span),y],gray,1.15,'4 4');
+arrow(p,E,col,.47,3.4);arrow(E,[C,Y],col,.54,3.4);line([C,Y],[exit,Y-s*(exit-C)*tan(theta*R)],col,2.4,'6 4');dot(E,col,4.2);
+let rad=min(106,len*.72);if(s<0)arc(E,rad,180,180+a,col);else arc(E,rad,180-a,180,col)
+txt(26,s<0?102:310,(s<0?'Зп   +':'Зл   −')+ang(a),col,17,'start',1)
+}
+dot([C,Y],amber,5);txt(C+10,Y-35,'C',amber,17,'start',1);
+let g=792;arrow([g,Y-th-15],[g,Y-10],amber,.68,2.6);line([g,Y+8],[g,Y+th-9],amber,1.6,'4 4');txt(g,78,'K',amber,18,'middle',1)
+line([X,324],[C,324],gray,1.4);for(let x of [X,C])line([x,319],[x,329],gray,1.4);
+txt(X-12,329,'Входной торец',amber,16,'end',1);txt((X+C)/2,348,fit?'h = '+fmt(fit.h,2)+' мм':'Глубина h',navy,16);
+line([28,364],[872,364],faint,1);
+txt(28,391,'В воздухе  '+ang(beta),navy,18,'start',1);txt(450,391,'В стекле  '+ang(2*theta),navy,18,'middle',1);txt(872,391,'θ = '+ang(theta),navy,18,'end',1);
+return end()}
+function facePlot({theta,beta,P,z,m}){
+let {poly,line,txt,dot,arrow,arc,end}=canvas(378),C=[450,201],g=beta/2,h=min(104,72*tan(theta*R)),sy=h/tan(theta*R);
+txt(28,34,'Ввод через рабочие грани',navy,20,'start',1);txt(872,34,'Λ = '+fmt(P,3)+' нм',navy,20,'end',1)
+poly([[450-h,61],[450+h,61],[450+h,309],[450-h,309]],'#f2f7fb',navy,2);
+for(let i=-4;i<=4;i++)line([450+6*i,154],[450+6*i,258],'#c78c34',1.5);
+for(let [s,col] of [[-1,blue],[1,teal]]){
+let E=[450+s*h,201-sy],l=min(273,(E[1]-62)/max(1e-15,cos(g*R)));
+line([450+s*367,E[1]],E,gray,1.5,'5 5');arrow([E[0]+s*l*sin(g*R),E[1]-l*cos(g*R)],E,col);
+arrow(E,C,col);dot(E,col,4);txt(450+s*298,262,'i = '+ang(90-g),col,18,'middle',1)}
+dot(C,amber,5);txt(450,349,'Угол пучков в воздухе '+ang(beta)+'    /    в стекле '+ang(theta*2),navy,18,'middle',1);return end()}
+function fallback(v){
+let {poly,line,txt,dot,arrow,arc,end}=canvas(315)
+txt(450,45,'Требуемые направления в стекле',navy,21,'middle',1)
+let c=[450,210],t=v.theta*R;line([450,58],[450,248],gray,1.5,'5 4');
+for(let [s,col] of [[-1,blue],[1,teal]]){arrow([450+s*145*sin(t),210-145*cos(t)],c,col);txt(450+s*253,139,'θ = '+ang(v.theta),col,19,'middle',1)}
+dot(c,amber,4);txt(450,282,'Угол между пучками '+ang(v.theta*2)+'. Показаны только внутренние лучи.',navy,18);return end()}
+function layerSummary(v,input){
+let {q,layer:l,options,z,key,blocked}=v,fr=x=>fmt(x,6),good=x=>valid(x)&&x>1&&x>q;
+let row=(name,n,status)=>'<tr><td>'+name+'</td><td>'+n+'</td><td>'+status+'</td></tr>';
+let arm=(name,n,A)=>{
+let reason='Проверьте n и A';
+if(valid(n)&&n>1&&valid(A)&&A<90){
+if(!good(n))reason='n ≤ q';
+else{let h=n*sin((as(q/n)-A)*R),g=abs(h)>=1?NaN:90-A-as(h);reason=abs(h)>=1?'Нет ввода':g<=0||g>=90?'Проверьте грань':'Проходит'}}
+return row(name,valid(n)?fr(n):'—',reason)};
+let lim=q>1&&valid(input.A)&&input.A<90&&valid(input.B)&&input.B<90?[input.A,input.B].map(A=>Math.hypot(q,(q-1)/tan(A*R))):null;
+let note=lim?'Для положительного угла γ в этой разводке требуется n левой призмы > '+fr(lim[0])+' и правой > '+fr(lim[1])+'. Это нижняя граница. Калькулятор отдельно проверяет ввод через наклонные грани.':'';
+return '<details '+(key==='prism'||blocked?'open':'')+'><summary>Призмы и иммерсия при '+fmt(z,2)+' нм</summary><p>'+(key!=='prism'&&!blocked?'Проверка альтернативы с призмами. В показанной схеме иммерсия не нужна. ':'')+'Для параллельных поверхностей необходимо n > q = '+fr(q)+' во всех промежуточных средах.</p><table><thead><tr><th>Среда</th><th>n при записи</th><th>Проверка</th></tr></thead><tbody>'+arm('Левая призма',input.l,input.A)+row(l.label,l.medium==='direct'?'—':valid(l.c)?fr(l.c):'—',l.medium==='direct'?'Нет слоя':l.missing?'Уточните n':l.pass?'Проходит':'Нет ввода')+arm('Правая призма',input.r,input.B)+'</tbody></table><p>'+note+'</p>'+(l.angle===null?'':'<p>Требуемый угол в прослойке к нормали '+f(l.angle)+'. '+(l.shift===null?'Введите толщину слоя для расчёта смещения.':'За один слой луч смещается вдоль грани на '+fmt(l.shift,3)+' мкм.')+'</p>')+(l.medium==='ba'?'<p>Справочное n²⁰ᴰ = 1,539 соответствует линии D натрия. В качестве n на длине волны записи это число автоматически не используется.</p>':'')+'</details>'
+}
+function result(v,input){
+$('layers').innerHTML=layerSummary(v,input);
+let {key,options,preferred,blocked,P,z,m,theta,q,left,right,beta,psi,fit,d,H,L}=v;
+$('alternatives').innerHTML=['prism','edge','face'].map(k=>'<p><b>'+names[k]+'</b> '+(options[k].reason||options[k].msg)+' '+(options[k].reason?'':'<button type="button" data-type="'+k+'">Показать</button>')+'</p>').join('');
+$('group1').className=key==='edge'?'':'inactive';$('group2').className=key==='prism'?'':'inactive';
+$('scheme').textContent=blocked?'ПРОВЕРКА ГЕОМЕТРИИ':$('method').value==='auto'?'АВТОМАТИЧЕСКИЙ ВЫБОР':'РУЧНОЙ ВЫБОР';
+$('title').textContent=blocked?'Ввод невозможен в выбранной схеме':names[key];
+if(blocked){
+$('fig2').innerHTML=fallback(v);$('exp2').disabled=false;
+$('status').innerHTML='<div class="error">'+(key?options[key].reason:'Уточните параметры призм и контактного слоя.')+(preferred?' <button data-type="'+preferred+'">Перейти к схеме «'+names[preferred]+'»</button>':'')+'</div>';return}
+let edge=key==='edge',prism=key==='prism',a=45+psi,alpha=beta/2,straight=beta>=180-1e-8;
+$('fig2').innerHTML=edge?edgePlot(v):prism?block(v):facePlot(v);$('exp2').disabled=false;
+$('metrics').innerHTML=cards([[edge?'От нормали торца':'К плоскости в стекле',f(edge?alpha:theta)],['Между лучами в воздухе',f(beta)],['Между лучами в стекле',f(2*theta)],['Частота',fmt(1e6/P,2)+' мм⁻¹']]);
+$('status').innerHTML='<div class="note">'+(edge?'Оба пучка входят в один полированный торец. Рабочие грани показаны тёмными горизонтальными линиями. Через них решётку считывают на отражение. K направлен поперёк пластины.':prism?'Каждая призма контактирует со своей рабочей гранью стекла. Проверяйте n при длине волны записи.':'Каждый пучок входит из воздуха через свою рабочую грань. Угол к её нормали равен '+f(90-alpha)+'.')+'</div>';
+$('choice').textContent=(edge?'Узел на рисунке повёрнут относительно плана стола. C — центр записи. Показаны оси пучков. Размеры и шаг штриховки условны. ':'Рисунок показывает центральные лучи. ')+(!prism&&options.prism.reason?'Для схемы с призмами есть ограничение. '+options.prism.reason:'');
+if(prism&&v.layer.missing)$('status').innerHTML+='<div class="error">Углы условные. Для жидкости требуется n > '+fmt(q,6)+' при '+fmt(z,2)+' нм. Уточните n жидкости и её пропускание.</div>';
+if(edge){
+if(!fit)$('fit').innerHTML='<div class="error">Углы определены. Для проверки апертуры введите T, h и D больше нуля.</div>';
+else $('fit').innerHTML='<div class="'+(fit.works&&fit.room?'ok':'error')+'">'+(fit.works?'По заданным размерам пучки проходят по ширине торца.':'При выбранной глубине оба пучка целиком не помещаются. Увеличьте ширину торца либо уменьшите D или h.')+' Нужно '+fmt(fit.width,3)+' мм при T = '+fmt(fit.T,3)+' мм.'+(fit.room?'':' Торец оказался до базы зеркал. Увеличьте L или уменьшите h.')+'</div><p>Центры на торце располагаются на ±'+fmt(fit.offset,3)+' мм от середины. При h = '+fmt(fit.h,3)+' мм максимальный диаметр D равен '+fmt(fit.maxD,3)+' мм. При D = '+fmt(fit.beam,3)+' мм максимальная глубина равна '+fmt(fit.maxH,3)+' мм. Проверка относится к сечению на рисунке.</p>'
+}
+$('setpanel').hidden=false;
+$('aim').innerHTML=straight?'<p>Направьте пучки навстречу друг другу вдоль одной оси.</p>':'<div class="grid">'+cards([['Левое зеркало Зл',f((135-alpha)/2)],['Правое зеркало Зп',f((45+alpha)/2)],['Рабочие грани',f(a)]])+'</div><p>Углы поверхностей на виде сверху. От горизонтали вправо по часовой стрелке. <a href="#setpanel" id="moreAngles">Все углы ↓</a></p>';
+if(edge&&(!fit||!fit.works||!fit.room))$('aim').innerHTML='<div class="error">'+(!fit?'Проверьте размеры торца и пучка.':!fit.works?'Пучки не помещаются на торце. Нужна ширина не менее '+fmt(fit.width,3)+' мм при заданной глубине.':'Для этой глубины увеличьте плечо стенда.')+' Ниже показаны геометрические углы.</div>'+$('aim').innerHTML;
+if(!straight&&$('moreAngles'))$('moreAngles').onclick=e=>{e.preventDefault();$('setpanel').scrollIntoView({behavior:'smooth'})};
+let rows=straight?[]:[['Зеркальная поверхность',(135-alpha)/2,(45+alpha)/2],['Луч от зеркала',45-alpha,45+alpha]];
+if(prism&&v.layer.angle!==null)rows.push(['В прослойке к нормали',v.layer.angle,v.layer.angle]);if(prism)rows.push(['Входная грань призмы',a+left.A,a-right.A],['Падение к нормали ε',left.e,right.e],['Пучок в призме у стекла',left.r,right.r]);
+if(edge)rows.push(['От нормали торца в воздухе',-alpha,alpha],['От нормали торца в стекле',-theta,theta]);
+if(!edge&&!prism)rows.push(['К нормали рабочей грани',90-alpha,90-alpha])
+rows.push(['К рабочей плоскости в воздухе',left.g,right.g])
+let panel='<table><thead><tr><th>Вид сверху</th><th>Зл, слева</th><th>Зп, справа</th></tr></thead><tbody>'+rows.map(([t,l,r])=>'<tr><td>'+t+'</td><td>'+f(l)+'</td><td>'+f(r)+'</td></tr>').join('')+'</tbody></table>';
+$('setting').innerHTML=panel+(straight?'<p class="error">Точно встречные пучки. Разведите их с двух сторон по одной оси. Треугольная схема с раздельными трассами в этом пределе вырождается.</p>':'<p class="note">Зл находится внизу слева, Зп вверху справа. Поверхности зеркал, лучи и грани отсчитывайте от горизонтали вправо по часовой стрелке. Учитывайте ноль своего столика. Ориентация прямой задана с точностью до 180°.</p><p><b>Рабочие грани под '+f(a)+'.</b> '+(edge?'Плоскость входного торца под 135°. Его нормаль совпадает с диагональю OP и направлена под 45°. От этой нормали минус означает поворот против часовой стрелки.':prism?'Поверните сборку от OP на '+f(abs(psi))+(abs(psi)<.00005?'':psi<0?' против часовой стрелки':' по часовой стрелке')+'. Положительный ε отсчитывается от внутренней нормали к входной грани слева по часовой стрелке, справа против.':'Плоскости решётки параллельны рабочим граням.')+'</p>');
+$('report').textContent='Λ = '+fmt(P,5)+' нм. Запись '+fmt(z,3)+' нм. Стекло n = '+fmt(m,7)+'. '+(prism?'Слева n = '+fmt(left.N,6)+', A = '+f(left.A)+'. Справа n = '+fmt(right.N,6)+', A = '+f(right.A)+'. '+(v.layer.label+(v.layer.c===null?'.':' n = '+fmt(v.layer.c,6)+'.')):'Призмы сняты.');
+if(!straight){
+$('bench').hidden=false;
+if(Number.isFinite(H)){
+$('fig1').innerHTML=plan(v);$('exp1').disabled=false;
+$('place').textContent='O — делитель. P — пересечение продолжений осей в воздухе. '+(edge&&fit&&fit.room?'От O вдоль диагонали OP до входного торца '+fmt(fit.entry,4)+' см, до центра записи C '+fmt(fit.center,4)+' см.':prism?'Реальное положение центра записи зависит от размеров призм и толщины образца.':'Преломление сдвигает центр записи относительно P.')
+}else $('place').textContent='Укажите положительную длину плеча L для разметки стола.'
+}}
+function refresh(){
+$('aim').innerHTML='';
+for(const btn of document.querySelectorAll('#tasks button'))btn.setAttribute('aria-pressed',String(btn.dataset.method===$('method').value));
+
+let input=Object.fromEntries(fields.map(([k])=>{let v=$(k).value.trim().replace(',','.');return[k,v===''?(k==='c'||k==='gap'||k==='glass'?null:NaN):Number(v)]}));
+input.medium=$('medium').value||'ba'
+$('c').disabled=['air','direct'].includes(input.medium);$('gap').disabled=input.medium==='direct'
+let {p,u,D,F}=input;
+$('time').innerHTML=([p,u,D,F].every(valid))?'<div class="grid">'+cards([['Площадь',fmt(PI*(D/20)**2)+' см²'],['Мощность',fmt(p+u,2)+' мкВт'],['Время',fmt(F*1000*PI*(D/20)**2/(p+u)/60,2)+' мин'],['Видность до',fmt(2*sqrt(p*u)/(p+u))]])+'</div>':'<p class="error">Проверьте мощности, диаметр и дозу.</p>';
+$('labelperiod').textContent=$('unit').value==='freq'?'Частота, мм⁻¹':$('unit').value==='um'?'Период Λ, мкм':'Период Λ, нм';
+for(let k of ['layers','setting','report','fig1','fig2','metrics','fit','choice','status','place','alternatives','scheme'])$(k).innerHTML='';
+$('exp1').disabled=$('exp2').disabled=true;$('bench').hidden=$('setpanel').hidden=true
+try{result(solve(input,$('unit').value,$('method').value),input)}
+catch(e){$('title').textContent='Проверьте исходные данные';$('status').innerHTML='<div class="error"></div>';$('status').firstChild.textContent=String(e)}
+}
+let last='um'
+function periodSet(v,unit){last=$('unit').value=unit;$('period').value=String(v).replace('.',',');$('method').value='auto';refresh()}
+$('inputs').addEventListener('input',ev=>{if(ev.target.id!=='unit')refresh()});
+$('unit').onchange=()=>{
+let v=Number($('period').value.trim().replace(',','.')),k=$('unit').value;
+if(valid(v)){let nm=last==='um'?v*1000:last==='freq'?1e6/v:v;let next=k==='um'?nm/1000:k==='freq'?1e6/nm:nm;$('period').value=String(Number(next.toPrecision(13))).replace('.',',')}
+last=k;refresh()};
+$('method').onchange=refresh;
+for(const btn of document.querySelectorAll('#tasks button'))btn.onclick=()=>{
+ $('method').value=btn.dataset.method;
+ if(['prism','edge'].includes(btn.dataset.method))$('group'+(btn.dataset.method==='edge'?1:2)).open=true;
+ refresh()
+};
+$('one').onclick=()=>periodSet(1,'um');$('short').onclick=()=>periodSet(177.462324392,'nm');$('uv').onclick=()=>periodSet(110,'nm');
+$('medium').onchange=refresh;$('reset').onclick=()=>{$('medium').value='ba';fields.forEach(([k,label,v])=>$(k).value=String(v));periodSet(1,'um')};
+for(let id of ['alternatives','status'])$(id).onclick=ev=>{if(ev.target.dataset.type){$('method').value=ev.target.dataset.type;refresh();$('diagram').scrollIntoView({behavior:'smooth'})}}
+for(let i of [1,2])$('exp'+i).onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('fig'+i).innerHTML],{type:'image/svg+xml;charset=utf-8'}));a.download=i===1?'Схема_стенда.svg':'Ход_лучей.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+refresh()

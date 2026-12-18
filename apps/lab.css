@@ -69,3 +69,96 @@ summary{cursor:pointer;font-weight:bold}
 @media(max-width:580px){.cards{grid-template-columns:1fr;gap:12px}.card{padding:18px}.card svg{max-height:120px;margin:6px 0 12px}.hero h1{font-size:clamp(30px,8.5vw,46px)}em{display:block}.stat strong{font-size:19px}#inputs label{display:flex;flex-direction:column;justify-content:space-between;font-size:13px}#inputs .input{padding:5px}.input select{font-size:13px}#probe{width:100%}#stats{gap:14px 8px}nav a{font-size:12px}footer span:last-child{text-align:right}}
 @media(max-width:370px){.brand{font-size:14px}#inputs{grid-template-columns:1fr}#stats .stat strong{font-size:17px}}
 @media print{header,.actions,#next,footer{display:none}section{break-inside:avoid}}
+
+/* Task controls */
+[hidden]{display:none!important}
+#tasks,.shortcuts{display:flex;gap:7px;flex-wrap:wrap}
+#tasks button{min-height:44px;background:var(--sheet);font-size:14px;padding-inline:18px}
+#tasks button[aria-pressed=true]{background:var(--info);color:var(--sheet);border-color:transparent}
+#intent{margin:13px 0 23px;max-width:920px;font-size:15px;color:var(--muted)}
+#intent a,#aim a,#layers a,details a{color:var(--info);font-weight:bold}
+#lead{font-size:14px;color:var(--muted)}
+#lead strong{display:block;color:var(--info);font-size:clamp(29px,3vw,40px);font-weight:700;letter-spacing:-.04em;line-height:1.28;margin:4px 0;overflow-wrap:anywhere}
+#lead p{margin:3px 0 0;color:var(--fg)}
+#lead~#stats{padding-top:18px;margin-top:18px;border-top:1px solid var(--line)}
+#lead~#stats .stat strong{color:var(--fg)}
+#chartTitle{font-size:16px;letter-spacing:-.02em;margin:23px 0 0}
+#chartTitle+#chart{margin:0;border:none}
+.shortcuts{margin-top:-7px;gap:5px}
+.shortcuts button{font-size:12px;padding:4px 7px;min-height:31px;color:var(--info)}
+#sketch svg{display:block;width:100%;margin:16px auto 0;max-height:208px}
+#sketch p{text-align:center;font-size:12px}
+#angleRange{accent-color:var(--info);width:100%;margin:0;min-height:27px;cursor:pointer}
+#profiles,#extra details{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0 0}
+#profiles label,#extra label{margin-top:11px}
+#inputs .wide{grid-column:1/-1}
+#inputs label:not([hidden]){font-weight:400;color:var(--muted)}
+/* Recording bench */
+[data-app=bragg] #inputs{display:block}
+#maininput{display:grid;grid-template-columns:1fr;gap:15px}
+[data-app=bragg] #inputs input{width:100%;flex:none;display:block;padding:9px 10px;min-height:44px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;margin-top:6px}
+[data-app=bragg] #inputs input:focus{outline:2px solid var(--info)}
+#extra details{margin-top:15px}
+#extra details[open]{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#extra details summary,#extra small,#extra label:has(select){grid-column:1/-1}
+#extra label{display:flex;flex-direction:column;justify-content:space-between;font-size:13px}
+#extra small{display:block;margin-top:12px;color:var(--muted);font-size:12px}
+#extra :disabled,button:disabled{opacity:.55}
+#extra select{font-size:14px}
+#diagram h2{margin-top:7px}
+[data-app=bragg] h2{font-size:clamp(20px,2.1vw,27px)}
+[data-app=bragg] section+section{margin-top:16px}
+#fig1,#fig2{margin-top:14px;overflow:auto}
+#fig1 svg,#fig2 svg{display:block;width:100%;height:auto;border-radius:8px}
+[data-theme=dark] :is(#fig1,#fig2) svg{filter:invert(1) hue-rotate(180deg);opacity:.88}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:15px 0}
+.grid span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.grid b{display:block;color:var(--fg);font-size:clamp(17px,1.52vw,22px);letter-spacing:-.03em}
+#aim .grid{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:0}
+#aim .grid b{color:var(--info);font-size:clamp(19px,2.2vw,28px)}
+#aim:not(:empty){border-block:1px solid var(--line);padding-bottom:14px;margin:17px 0 12px}
+#status,.ok,.error,.note{font-size:14px;color:var(--muted)}
+.error,.ok{border-left:3px solid currentColor;padding:8px 12px;margin:10px 0;color:var(--hot);background:var(--bg)}
+.ok{color:var(--info)}
+#layers details,#setting{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:9px 6px}
+td:first-child,th:first-child{text-align:left}
+#setting tbody tr:nth-child(-n+2){color:var(--info);font-weight:700}
+#setting td+td{white-space:nowrap}
+#alternatives button,#status button{padding:5px 9px;margin:5px}
+@media(max-width:980px){
+ .grid{grid-template-columns:1fr 1fr}
+ #tasks button{padding-inline:11px}
+}
+@media(max-width:780px){
+ #tasks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #tasks button{padding:7px;font-size:13px}
+ [data-app=designer] #tasks{grid-template-columns:1fr 1fr 1fr}
+ #maininput{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #presets{grid-column:1/-1;order:3;margin:0}
+ #maininput label:not([hidden]){display:flex;flex-direction:column;justify-content:space-between}
+ #extra{grid-column:1/-1}
+ #intent{font-size:14px;margin-bottom:15px}
+ #inputs label{min-width:0}
+ #profiles{padding-top:10px}
+}
+@media(max-width:580px){
+ #aim .grid{grid-template-columns:1fr 1fr}
+ #aim .grid span:last-child{grid-column:1/-1}
+ #aim .grid span:last-child b{display:inline;margin-left:10px}
+ #fig1 svg,#fig2 svg{min-width:555px}
+ #fig1:after,#fig2:not(:empty):after{content:"Проведите по схеме вбок, чтобы увидеть её целиком";display:block;color:var(--muted);font-size:12px;margin:5px 0}
+ #layers table,#setting table{font-size:12px}
+ td,th{padding:7px 3px}
+ #tasks button{font-size:12px;padding:7px 4px}
+ #maininput select{font-size:14px}
+ #maininput{display:flex;flex-direction:column}
+ #inputs .shortcuts button{font-size:12px}
+ #lead strong{font-size:27px}
+}
+@media print{
+ #tasks,#intent,aside,.actions,#fig1:after,#fig2:after,#moreAngles,button{display:none!important}
+ [data-app=bragg] .layout{display:block}
+ [data-app=bragg] :is(#fig1,#fig2) svg{filter:none;opacity:1}
+}

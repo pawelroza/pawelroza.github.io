@@ -1,38 +1,30 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="/assets/brand/PR_05_cobalt.svg"><title>Запись объёмной отражательной решётки</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#152f45;font:15px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1510px;margin:auto;padding:17px 3% 30px}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin-bottom:14px}h1{font-size:clamp(23px,2.4vw,32px);letter-spacing:-.03em;margin:2px 0}h2{font-size:19px;margin:0}button{border:1px solid #c3d3de;background:white;color:#1b526c;padding:8px 11px;border-radius:6px;cursor:pointer;font-weight:bold}button:hover{background:#e8f4fd}button:disabled{opacity:.45}section,aside{background:white;border:1px solid #dce5eb;border-radius:12px;padding:17px}article{display:grid;grid-template-columns:303px minmax(0,1fr);gap:16px}section{margin-bottom:13px}aside{align-self:start}summary{cursor:pointer;font-size:15px;font-weight:bold;color:#174e68;padding:8px 0}details{border-top:1px solid #dae2e6;padding:4px 0}details:first-child{border:0}label{display:flex;align-items:center;justify-content:space-between;margin:6px 0;gap:4px;font-size:14px}input,select{font:inherit;text-align:right;width:115px;border:1px solid #bbcfde;background:#f8fbff;border-radius:5px;padding:6px;color:#143a61;min-width:0}input:focus,select:focus{outline:2px solid #2976b4}p,small,footer{font-size:13px;color:#51697b;margin:8px 0}small{display:block}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 0}.grid span{font-size:13px;color:#546a7a}.grid b{display:block;font-size:clamp(17px,1.58vw,23px);color:#14476b;letter-spacing:-.02em}svg{display:block;width:100%;height:auto}.error,.ok,.note{padding:10px 12px;border-radius:5px;font-size:14px;margin:8px 0}.error{background:#fff0df;color:#924319}.ok{background:#e4f6f1;color:#106558}.note{border-left:3px solid #699ab2;background:#f1f7fa;color:#264459}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;border-bottom:1px solid #e6ecf0;padding:6px}td:first-child,th:first-child{text-align:left}.tag{color:#17776c;letter-spacing:.13em;font-weight:700;font-size:11px}a{color:#17547f}#period{font-weight:bold;background:#fff2c4}#setting tbody tr:nth-child(-n+2){font-weight:bold;background:#e6f4f1}#setting th:nth-child(2){color:#195bbb}#setting th:nth-child(3){color:#008577}#setting td+td,#setting th+th{white-space:nowrap}#report{font-size:13px;color:#466174}#method{width:100%;text-align:left;background:#eaf4fa;font-weight:bold}#choice{font-size:13px;color:#415875;margin:0 0 8px}#presets{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}#presets button{font-size:12px;padding:6px 8px}#fig2 svg{max-height:405px}#fig1 svg{max-height:460px}#diagram{padding-top:13px}#status:empty,#setting:empty,#report:empty{display:none}aside details.inactive summary{color:#687c8b}.inactive small{color:#647789}#scheme{font-size:12px;letter-spacing:.07em;color:#087366;font-weight:bold}
-@media(max-width:980px){article{grid-template-columns:265px minmax(0,1fr)}.grid{grid-template-columns:1fr 1fr}section,aside{padding:12px}}@media(max-width:750px){article{display:block}aside{margin-bottom:12px}#inputs>details{padding:0}#maininput{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#maininput label{flex-direction:column;align-items:stretch;margin:3px 0}#maininput input,#maininput select{width:100%;text-align:left}summary{padding:7px 0}#presets{margin:5px 0}h2{font-size:16px}td,th{font-size:12px;padding:4px}main{padding:10px 2%}.tag{display:none}#fig2{overflow-x:auto}#fig2 svg{min-width:0}input,select{font-size:16px}#layers{overflow-x:auto}#maininput label{min-width:0}button{padding:6px 8px}header{margin-bottom:7px}}@media print{body{background:white}button{display:none}article{display:block}aside{display:none}section{break-inside:avoid}svg{max-height:44vh}main{padding:0}}
-@media(max-width:410px){.grid{gap:6px}#presets button{font-size:12px}#inputs label{font-size:13px}#inputs input,#inputs select{font-size:16px}#group2 select{max-width:65%}#setting{overflow-x:auto}}
-</style><script src="../theme.js"></script>
-<style>
-body{background:#f3f2ee;color:#191919}
-#tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid #92928e66;padding-bottom:12px}
-#tools a{margin-right:auto;text-decoration:none;color:#263fc4;font-weight:700}
-#theme{width:38px;display:grid;place-items:center;padding:7px}
-[data-theme=dark] body{background:#15171c;color:#f3f2ee}
-[data-theme=dark] :is(section,aside,button,input,select,#period,#method,#setting tbody tr:nth-child(-n+2)){background:#222630;color:#f3f2ee;border-color:#40434b}
-[data-theme=dark] :is(#report,#choice,#tools a,summary,small,p,.grid span,.grid b,#scheme,.tag,#setting th:nth-child(2),#setting th:nth-child(3),a,footer){color:#bccbff}
-[data-theme=dark] :is(.error,.note,.ok) :is(p,b,small){color:inherit}
-[data-theme=dark] .note{background:#2c344b;color:#e3e7fb}
-[data-theme=dark] .grid b{color:#f3f2ee}
-[data-theme=dark] :is(td,th,details){border-color:#40434b}
-@media print{#tools{display:none}}
-</style></head>
-<body><main><nav id="tools"><a href="../">← Каталог</a><button id="share">Скопировать ссылку</button><button id="csv">↓ CSV</button><button id="theme" aria-label="Сменить тему"></button></nav><header><div><div class="tag">ОБЪЁМНАЯ ГОЛОГРАФИЯ</div><h1>Запись отражательной решётки</h1></div><div><button id="reset">Сброс</button> <button onclick="print()">Печать</button></div></header>
-<article><aside id="inputs"><div id="maininput">
-<label>Период или частота<select id="unit"><option value="um">Λ, мкм</option><option value="nm">Λ, нм</option><option value="freq">ν, мм⁻¹</option></select></label>
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Запись решётки · Rozanov Lab Tools</title><meta name="robots" content="noindex">
+<link rel="icon" href="/assets/brand/PR_05_cobalt.svg">
+<script src="../theme.js"></script><link rel="stylesheet" href="../lab.css?v=2">
+</head><body data-app="bragg">
+<header><a class="brand" href="../"><svg aria-hidden="true" width="31" height="34" viewBox="0 0 250 275" fill="currentColor"><path d="M0 0 H160 C210 0 250 35 250 82 C250 129 210 163 160 163 H21 V275 H0 V143 H160 C199 143 229 116 229 82 C229 48 199 20 160 20 H0 Z"/><path d="M135 188 H163 L250 275 H223 Z"/></svg>Rozanov Lab Tools</a>
+<nav><a href="../">← Каталог</a><button id="theme" aria-label="Сменить тему"></button></nav></header>
+<main><div class="intro"><div><div class="caption">06 / Bragg Recording</div><h1>Запись решётки</h1></div>
+<div class="actions"><button id="share" class="primary">Скопировать ссылку</button><button id="reset">Сброс</button></div></div>
+<div id="tasks" role="group" aria-label="Схема записи"><button data-method="auto">Автовыбор</button><button data-method="prism">Две призмы</button><button data-method="edge">Через торец</button><button data-method="face">Через две грани</button></div>
+<p id="intent">Задайте период решётки и длину волны лазера записи. Если известна только длина волны считывания, <a href="../designer/">сначала найдите период →</a></p>
+<div class="layout"><aside><section id="inputs"><div id="maininput">
+<label>Единицы периода<select id="unit"><option value="um">Период, мкм</option><option value="nm">Период, нм</option><option value="freq">Частота, мм⁻¹</option></select></label>
 <label><span id="labelperiod">Период Λ, мкм</span><input id="period" inputmode="decimal" value="1"></label>
-<label>Запись λ, нм<input id="z" inputmode="decimal" value="325"></label>
-<label>Схема<select id="method"><option value="auto">Авто</option><option value="edge">Торец</option><option value="prism">Призмы</option><option value="face">Две грани</option></select></label></div>
-<div id="presets"><button id="one">1 мкм</button><button id="short">177,46 нм</button><button id="uv">110 нм</button></div>
-<noscript><p>Для пересчёта откройте файл в браузере с JavaScript.</p></noscript><div id="extra"><details id="group0" ><summary>Стекло и стенд</summary><label>n стекла вручную<input autocomplete="off" inputmode="decimal" id="glass" value=""></label><label>Плечо L, см<input autocomplete="off" inputmode="decimal" id="L" value="22"></label><label>Коэффициент a<input autocomplete="off" inputmode="decimal" id="a" value="1.4835694"></label><label>b, нм²<input autocomplete="off" inputmode="decimal" id="b" value="4341.674"></label><small>При пустом n используем дисперсию из книги. Оба плеча стола одинаковы.</small></details><details id="group1" ><summary>Апертура торца</summary><label>Ширина T, мм<input autocomplete="off" inputmode="decimal" id="T" value="6"></label><label>Глубина h, мм<input autocomplete="off" inputmode="decimal" id="h" value="10"></label><label>Пучок D, мм<input autocomplete="off" inputmode="decimal" id="beam" value="2"></label><small>Пример размеров. T — чистая ширина между рабочими гранями. h — от торца до центра записи. D измеряется в воздухе поперёк пучка.</small></details><details id="group2" open><summary>Призмы и иммерсия</summary><label>n левой призмы<input autocomplete="off" inputmode="decimal" id="l" value="1.4438"></label><label>n правой призмы<input autocomplete="off" inputmode="decimal" id="r" value="1.4467"></label><label>A слева, °<input autocomplete="off" inputmode="decimal" id="A" value="45"></label><label>A справа, °<input autocomplete="off" inputmode="decimal" id="B" value="45"></label><label>n жидкости при λ<input autocomplete="off" inputmode="decimal" id="c" value=""></label><label>Толщина слоя, мкм<input autocomplete="off" inputmode="decimal" id="gap" value=""></label><label>Контакт<select id="medium" style="width:166px"><option value="ba">Бензиловый спирт</option><option value="other">Другая жидкость</option><option value="air">Воздух</option><option value="direct">Без прослойки</option></select></label><small>A — острый угол между входной и контактной гранями. Для бензилового спирта n²⁰ᴰ ≈ 1,539 при 589 нм. На 325 нм введите отдельное значение. Пустое поле n жидкости оставляет проверку жидкости открытой. Толщина указана для одного слоя с каждой стороны.</small></details><details id="group3" ><summary>Экспозиция</summary><label>P слева, мкВт<input autocomplete="off" inputmode="decimal" id="p" value="20"></label><label>P справа, мкВт<input autocomplete="off" inputmode="decimal" id="u" value="20"></label><label>Пятно дозы, мм<input autocomplete="off" inputmode="decimal" id="D" value="20"></label><label>Доза, мДж/см²<input autocomplete="off" inputmode="decimal" id="F" value="10"></label><small>Замените примеры измерениями.</small></details></div></aside><div>
-<section id="diagram"><div class="bar"><div><div id="scheme">АВТОМАТИЧЕСКИЙ ВЫБОР</div><h2 id="title">Один полированный торец</h2></div><button id="exp2">Схема SVG</button></div>
-<div id="fig2"><svg xmlns="http://www.w3.org/2000/svg" width="900" height="408" viewBox="0 0 900 408" style="font-family:Arial,sans-serif;background:white"><rect width="900" height="408" fill="white"/><text x="28" y="32" text-anchor="start" fill="#16334b" font-size="20" font-weight="700">Запись  325,0 нм</text><text x="873" y="32" text-anchor="end" fill="#16334b" font-size="20" font-weight="700">Период  1000,000 нм</text><line x1="28" y1="47" x2="872" y2="47" stroke="#c7d7e1" stroke-width="1" stroke-dasharray=""/><polygon points="326,112.8 837,112.8 837,289.2 326,289.2" fill="#f2f7fb" stroke="#b5c9db" stroke-width="1.3"/><line x1="326" y1="112.8" x2="837" y2="112.8" stroke="#16334b" stroke-width="3" stroke-dasharray=""/><line x1="326" y1="289.2" x2="837" y2="289.2" stroke="#16334b" stroke-width="3" stroke-dasharray=""/><line x1="326" y1="112.8" x2="326" y2="289.2" stroke="#a05714" stroke-width="4" stroke-dasharray=""/><line x1="25" y1="201" x2="844" y2="201" stroke="#5e7486" stroke-width="1.3" stroke-dasharray="7 5"/><text x="29" y="78" text-anchor="start" fill="#5e7486" font-size="17" font-weight="700">Воздух</text><text x="345" y="78" text-anchor="start" fill="#16334b" font-size="17" font-weight="700">Стекло    n = 1,52467</text><polygon points="47,93.74168088369495 326,139.68989963012896 620,171.20396733068299 620,230.79603266931701 326,199.281964968763 47,153.33374622232898" fill="#00857718" stroke="none" stroke-width="0"/><polygon points="47,248.66625377767105 326,202.718035031237 620,171.20396733068299 620,230.79603266931701 326,262.310100369871 47,308.2583191163051" fill="#195bbb16" stroke="none" stroke-width="0"/><line x1="569" y1="181" x2="671" y2="181" stroke="#bf7924" stroke-width="1.7" stroke-dasharray=""/><line x1="569" y1="186" x2="671" y2="186" stroke="#bf7924" stroke-width="1.7" stroke-dasharray=""/><line x1="569" y1="191" x2="671" y2="191" stroke="#bf7924" stroke-width="1.7" stroke-dasharray=""/><line x1="569" y1="196" x2="671" y2="196" stroke="#bf7924" stroke-width="1.7" stroke-dasharray=""/><line x1="569" y1="201" x2="671" y2="201" stroke="#bf7924" stroke-width="1.7" stroke-dasharray=""/><line x1="569" y1="206" x2="671" y2="206" stroke="#bf7924" stroke-width="1.7" stroke-dasharray=""/><line x1="569" y1="211" x2="671" y2="211" stroke="#bf7924" stroke-width="1.7" stroke-dasharray=""/><line x1="569" y1="216" x2="671" y2="216" stroke="#bf7924" stroke-width="1.7" stroke-dasharray=""/><line x1="569" y1="221" x2="671" y2="221" stroke="#bf7924" stroke-width="1.7" stroke-dasharray=""/><line x1="136" y1="169.48593229944598" x2="421" y2="169.48593229944598" stroke="#5e7486" stroke-width="1.15" stroke-dasharray="4 4"/><line x1="47" y1="123.53771355301197" x2="326" y2="169.48593229944598" stroke="#008577" stroke-width="3.4" stroke-dasharray=""/><polygon points="185.03695980515306,146.27087636383595 171.39724873844023,149.09191908180244 173.02224873844023,139.2248336458695" fill="#008577" stroke="#008577" stroke-width="1"/><line x1="326" y1="169.48593229944598" x2="620" y2="201" stroke="#008577" stroke-width="3.4" stroke-dasharray=""/><polygon points="491.7201287920403,187.24958998004766 478.26127451946365,190.83556846151467 479.32707612275294,180.8925273300285" fill="#008577" stroke="#008577" stroke-width="1"/><line x1="620" y1="201" x2="765" y2="216.54265243734807" stroke="#008577" stroke-width="2.4" stroke-dasharray="6 4"/><circle cx="326" cy="169.48593229944598" r="4.2" fill="#008577"/><path d="M220,169.48593229944598 A 106 106 0 0 1 221.4088943791108,152.260932299446" stroke="#008577" stroke-width="2" fill="none"/><text x="26" y="102" text-anchor="start" fill="#008577" font-size="17" font-weight="700">Зп   +9,352°</text><line x1="136" y1="232.51406770055402" x2="421" y2="232.51406770055402" stroke="#5e7486" stroke-width="1.15" stroke-dasharray="4 4"/><line x1="47" y1="278.46228644698806" x2="326" y2="232.51406770055402" stroke="#195bbb" stroke-width="3.4" stroke-dasharray=""/><polygon points="185.03695980515306,255.72912363616405 173.02224873844023,262.77516635413053 171.39724873844023,252.90808091819758" fill="#195bbb" stroke="#195bbb" stroke-width="1"/><line x1="326" y1="232.51406770055402" x2="620" y2="201" stroke="#195bbb" stroke-width="3.4" stroke-dasharray=""/><polygon points="491.7201287920403,214.75041001995234 479.32707612275294,221.1074726699715 478.26127451946365,211.16443153848533" fill="#195bbb" stroke="#195bbb" stroke-width="1"/><line x1="620" y1="201" x2="765" y2="185.45734756265193" stroke="#195bbb" stroke-width="2.4" stroke-dasharray="6 4"/><circle cx="326" cy="232.51406770055402" r="4.2" fill="#195bbb"/><path d="M221.4088943791108,249.73906770055402 A 106 106 0 0 1 220,232.51406770055402" stroke="#195bbb" stroke-width="2" fill="none"/><text x="26" y="310" text-anchor="start" fill="#195bbb" font-size="17" font-weight="700">Зл   −9,352°</text><circle cx="620" cy="201" r="5" fill="#a05714"/><text x="630" y="166" text-anchor="start" fill="#a05714" font-size="17" font-weight="700">C</text><line x1="792" y1="97.8" x2="792" y2="191" stroke="#a05714" stroke-width="2.6" stroke-dasharray=""/><polygon points="792,168.176 787,155.176 797,155.176" fill="#a05714" stroke="#a05714" stroke-width="1"/><line x1="792" y1="209" x2="792" y2="280.2" stroke="#a05714" stroke-width="1.6" stroke-dasharray="4 4"/><text x="792" y="78" text-anchor="middle" fill="#a05714" font-size="18" font-weight="700">K</text><line x1="326" y1="324" x2="620" y2="324" stroke="#5e7486" stroke-width="1.4" stroke-dasharray=""/><line x1="326" y1="319" x2="326" y2="329" stroke="#5e7486" stroke-width="1.4" stroke-dasharray=""/><line x1="620" y1="319" x2="620" y2="329" stroke="#5e7486" stroke-width="1.4" stroke-dasharray=""/><text x="314" y="329" text-anchor="end" fill="#a05714" font-size="16" font-weight="700">Входной торец</text><text x="473" y="348" text-anchor="middle" fill="#16334b" font-size="16" font-weight="400">h = 10,00 мм</text><line x1="28" y1="364" x2="872" y2="364" stroke="#c7d7e1" stroke-width="1" stroke-dasharray=""/><text x="28" y="391" text-anchor="start" fill="#16334b" font-size="18" font-weight="700">В воздухе  18,704°</text><text x="450" y="391" text-anchor="middle" fill="#16334b" font-size="18" font-weight="700">В стекле  12,236°</text><text x="872" y="391" text-anchor="end" fill="#16334b" font-size="18" font-weight="700">θ = 6,118°</text></svg></div><div id="metrics" class="grid"></div><div id="status" aria-live="polite"></div><div id="choice">Узел на рисунке повёрнут относительно плана стола. C — центр записи. Показаны оси пучков. Размеры и шаг штриховки условны. Для схемы с призмами есть ограничение. Для обеих призм требуется n > 1,515990. Введены 1,4438 и 1,4467. Изменение угла граней не поможет.</div><div id="layers"><details open><summary>Призмы и иммерсия при 325,00 нм</summary><p>Проверка альтернативы с призмами. В показанной схеме иммерсия не нужна. Для параллельных поверхностей необходимо n > q = 1,515990 во всех промежуточных средах.</p><table><thead><tr><th>Среда</th><th>n при записи</th><th>Проверка</th></tr></thead><tbody><tr><td>Левая призма</td><td>1,443800</td><td>n ≤ q</td></tr><tr><td>Бензиловый спирт</td><td>—</td><td>Уточните n</td></tr><tr><td>Правая призма</td><td>1,446700</td><td>n ≤ q</td></tr></tbody></table><p>Для положительного угла γ в этой разводке требуется n левой призмы > 1,601396 и правой > 1,601396. Это нижняя граница. Калькулятор отдельно проверяет ввод через наклонные грани.</p><p>Справочное n²⁰ᴰ = 1,539 соответствует линии D натрия. В качестве n на длине волны записи это число автоматически не используется.</p></details></div><div id="fit"><div class="ok">По заданным размерам пучки проходят по ширине торца. Нужно 4,171 мм при T = 6,000 мм.</div><p>Центры на торце располагаются на ±1,072 мм от середины. При h = 10,000 мм максимальный диаметр D равен 3,805 мм. При D = 2,000 мм максимальная глубина равна 18,533 мм. Проверка относится к сечению на рисунке.</p></div></section>
-<section id="setpanel"><h2>Что выставить на столе</h2><div id="setting"><table><thead><tr><th>Вид сверху</th><th>Зл, слева</th><th>Зп, справа</th></tr></thead><tbody><tr><td>Зеркальная поверхность</td><td>62,8240°</td><td>27,1760°</td></tr><tr><td>Луч от зеркала</td><td>35,6480°</td><td>54,3520°</td></tr><tr><td>От нормали торца в воздухе</td><td>-9,3520°</td><td>9,3520°</td></tr><tr><td>От нормали торца в стекле</td><td>-6,1182°</td><td>6,1182°</td></tr><tr><td>К рабочей плоскости в воздухе</td><td>9,3520°</td><td>9,3520°</td></tr></tbody></table><p class="note">Зл находится внизу слева, Зп вверху справа. Поверхности зеркал, лучи и грани отсчитывайте от горизонтали вправо по часовой стрелке. Учитывайте ноль своего столика. Ориентация прямой задана с точностью до 180°.</p><p><b>Рабочие грани под 45,0000°.</b> Плоскость входного торца под 135°. Его нормаль совпадает с диагональю OP и направлена под 45°. От этой нормали минус означает поворот против часовой стрелки.</p></div><div id="report">Λ = 1000,00000 нм. Запись 325,000 нм. Стекло n = 1,5246740. Призмы сняты.</div></section>
-<section id="bench"><div class="bar"><h2>Разметка стола</h2><button id="exp1">Стенд SVG</button></div><div id="fig1"><svg xmlns="http://www.w3.org/2000/svg" width="900" height="484" viewBox="0 0 900 484" style="font-family:Arial,sans-serif;background:white"><rect width="900" height="484" fill="white"/><line x1="183.15313131461198" y1="81" x2="87" y2="177.15313131461198" stroke="#c7d7e1" stroke-width="1.6" stroke-dasharray="6 5"/><line x1="87" y1="81" x2="427" y2="421" stroke="#5e7486" stroke-width="1.6" stroke-dasharray="6 5"/><line x1="87" y1="81" x2="183.15313131461198" y2="81" stroke="#008577" stroke-width="3" stroke-dasharray=""/><polygon points="148.80728484932882,81 135.80728484932882,86 135.80728484932882,76" fill="#008577" stroke="#008577" stroke-width="1"/><line x1="87" y1="81" x2="87" y2="177.15313131461198" stroke="#195bbb" stroke-width="3" stroke-dasharray=""/><polygon points="87,142.80728484932882 82,129.80728484932882 92,129.80728484932882" fill="#195bbb" stroke="#195bbb" stroke-width="1"/><line x1="87" y1="177.15313131461198" x2="427" y2="421" stroke="#195bbb" stroke-width="3" stroke-dasharray=""/><polygon points="286.4882920792063,320.2254706172901 273.01030382353247,316.7120915344246 278.8383383263995,308.58595999270125" fill="#195bbb" stroke="#195bbb" stroke-width="1"/><line x1="183.15313131461198" y1="81" x2="427" y2="421" stroke="#008577" stroke-width="3" stroke-dasharray=""/><polygon points="326.2254706172901,280.4882920792063 314.58595999270125,272.8383383263995 322.7120915344246,267.01030382353247" fill="#008577" stroke="#008577" stroke-width="1"/><line x1="163.58176358086934" y1="70.95203677203101" x2="202.72449904835463" y2="91.04796322796899" stroke="#16334b" stroke-width="7" stroke-dasharray=""/><line x1="76.95203677203101" y1="157.58176358086934" x2="97.04796322796899" y2="196.72449904835463" stroke="#16334b" stroke-width="7" stroke-dasharray=""/><polygon points="76,70 98,70 98,92 76,92" fill="#e4f0f8" stroke="#16334b" stroke-width="2"/><line x1="76" y1="70" x2="98" y2="92" stroke="#16334b" stroke-width="2" stroke-dasharray=""/><text x="69" y="62" text-anchor="middle" fill="#16334b" font-size="18" font-weight="700">O</text><text x="135.076565657306" y="68" text-anchor="middle" fill="#008577" font-size="17" font-weight="400">L</text><text x="73" y="129.076565657306" text-anchor="middle" fill="#195bbb" font-size="17" font-weight="400">L</text><text x="193.15313131461198" y="52" text-anchor="middle" fill="#008577" font-size="18" font-weight="700">Зп</text><text x="59" y="191.15313131461198" text-anchor="middle" fill="#195bbb" font-size="18" font-weight="700">Зл</text><circle cx="135.076565657306" cy="129.076565657306" r="4" fill="#5e7486"/><text x="145.076565657306" y="117.07656565730599" text-anchor="middle" fill="#5e7486" font-size="17" font-weight="400">M</text><circle cx="427" cy="421" r="5" fill="#16334b"/><text x="440" y="443" text-anchor="middle" fill="#16334b" font-size="18" font-weight="700">P</text><path d="M379.8684370580046,387.197399883371 A 58 58 0 0 1 393.197399883371,373.8684370580046" stroke="#a05714" stroke-width="2" fill="none"/><text x="367" y="409" text-anchor="middle" fill="#a05714" font-size="18" font-weight="400">β</text><line x1="503" y1="40" x2="503" y2="449" stroke="#c7d7e1" stroke-width="1" stroke-dasharray=""/><text x="539" y="53" text-anchor="start" fill="#16334b" font-size="22" font-weight="700">Вид сверху</text><text x="539" y="84" text-anchor="start" fill="#5e7486" font-size="17" font-weight="400">Запись 325,00 нм</text><text x="539" y="131" text-anchor="start" fill="#5e7486" font-size="17" font-weight="400">Зеркало Зл</text><text x="856" y="131" text-anchor="end" fill="#16334b" font-size="18" font-weight="700">62,824°</text><line x1="539" y1="141" x2="856" y2="141" stroke="#c7d7e1" stroke-width="1" stroke-dasharray=""/><text x="539" y="168" text-anchor="start" fill="#5e7486" font-size="17" font-weight="400">Зеркало Зп</text><text x="856" y="168" text-anchor="end" fill="#16334b" font-size="18" font-weight="700">27,176°</text><line x1="539" y1="178" x2="856" y2="178" stroke="#c7d7e1" stroke-width="1" stroke-dasharray=""/><text x="539" y="205" text-anchor="start" fill="#5e7486" font-size="17" font-weight="400">Стекло</text><text x="856" y="205" text-anchor="end" fill="#16334b" font-size="18" font-weight="700">45,000°</text><line x1="539" y1="215" x2="856" y2="215" stroke="#c7d7e1" stroke-width="1" stroke-dasharray=""/><text x="539" y="242" text-anchor="start" fill="#5e7486" font-size="17" font-weight="400">Плечо L</text><text x="856" y="242" text-anchor="end" fill="#16334b" font-size="18" font-weight="700">22,000 см</text><line x1="539" y1="252" x2="856" y2="252" stroke="#c7d7e1" stroke-width="1" stroke-dasharray=""/><text x="539" y="279" text-anchor="start" fill="#5e7486" font-size="17" font-weight="400">OP</text><text x="856" y="279" text-anchor="end" fill="#16334b" font-size="18" font-weight="700">110,015 см</text><line x1="539" y1="289" x2="856" y2="289" stroke="#c7d7e1" stroke-width="1" stroke-dasharray=""/><text x="539" y="316" text-anchor="start" fill="#5e7486" font-size="17" font-weight="400">Угол β</text><text x="856" y="316" text-anchor="end" fill="#16334b" font-size="18" font-weight="700">18,704°</text><line x1="539" y1="326" x2="856" y2="326" stroke="#c7d7e1" stroke-width="1" stroke-dasharray=""/><text x="539" y="373" text-anchor="start" fill="#195bbb" font-size="17" font-weight="700">Зл — левое зеркало</text><text x="539" y="401" text-anchor="start" fill="#008577" font-size="17" font-weight="700">Зп — правое зеркало</text><text x="539" y="438" text-anchor="start" fill="#5e7486" font-size="16" font-weight="400">Углы от горизонтали по часовой.</text></svg></div><p id="place">O — делитель. P — пересечение продолжений осей в воздухе. От O вдоль диагонали OP до входного торца 109,3645 см, до центра записи C 110,3645 см.</p></section>
-<section><h2>Доступные схемы</h2><div id="alternatives"><p><b>Две контактные призмы</b> Для обеих призм требуется n > 1,515990. Введены 1,4438 и 1,4467. Изменение угла граней не поможет. </p><p><b>Один полированный торец</b> Нужен полированный торец под 90° к рабочей грани. <button type="button" data-type="edge">Показать</button></p><p><b>Противоположные грани</b> Для прямого ввода из воздуха нужно q < 1. Сейчас q = 1,515990. </p></div><small>В автоматическом режиме приоритет у исходных призм. Если они не подходят, проверяются ввод через торец и ввод через противоположные грани. Выбор зависит от показателей преломления и углов. Фактические размеры проверьте отдельно.</small></section>
-<section><h2>Экспозиция</h2><div id="time"><div class="grid"><span>Площадь<b>3,142 см²</b></span><span>Мощность<b>40,00 мкВт</b></span><span>Время<b>13,09 мин</b></span><span>Видность до<b>1,000</b></span></div></div><p>Оценка по средней дозе на общей равномерно освещённой площадке. Мощности относятся к области перекрытия после потерь. Диаметр эквивалентной площадки для дозы задаётся отдельно от диаметра коллимированного пучка. Величины 20 мм и 10 мДж/см² из предыдущего примера требуют уточнения по вашему образцу.</p></section>
-<section><details><summary>Расчёт, ограничения и источники</summary>
+<div class="shortcuts" id="presets"><button id="one">1 мкм</button><button id="short">177,46 нм</button><button id="uv">110 нм</button></div>
+<label>Лазер записи λ, нм<input id="z" inputmode="decimal" value="325"></label>
+<label hidden>Схема<select id="method"><option value="auto">Авто</option><option value="edge">Торец</option><option value="prism">Призмы</option><option value="face">Две грани</option></select></label>
+</div><div id="extra"></div></section></aside>
+<div><section id="diagram">
+<div class="bar"><div><div class="caption" id="scheme"></div><h2 id="title"></h2></div><div class="actions"><button id="exp2">↓ SVG</button><button id="csv">↓ CSV</button><button onclick="print()">Печать</button></div></div>
+<div id="aim" aria-live="polite"></div><div id="status"></div><div id="fig2"></div><div id="metrics" class="grid"></div><div id="fit"></div><p id="choice"></p></section>
+<section id="setpanel"><h2>Что выставить на столе</h2><div id="setting"></div><p id="report"></p></section>
+<section id="bench"><div class="bar"><h2>Разметка стола</h2><button id="exp1">↓ SVG</button></div><div id="fig1"></div><p id="place"></p></section>
+<div id="layers"></div><details><summary>Доступные схемы</summary><div id="alternatives"></div><p>Автовыбор сначала проверяет призмы, затем торец и противоположные грани. Для торца отдельно проверьте ширину апертуры.</p></details>
+<details><summary>Экспозиция</summary><div id="time"></div><p>Задайте мощности после потерь, диаметр общей равномерно освещённой площадки и дозу в параметрах экспозиции. Приведённые значения служат примером.</p></details><details><summary>Формулы и допущения</summary>
 <p>Λ — период интерференционных плоскостей при записи. Он не равен рабочей длине волны. Для считывания в первом порядке по нормали λ₀ = 2 n(λ₀) Λ после обработки. Изменения периода и показателя стекла при проявлении здесь не рассчитываются.</p>
 <p>Оба записывающих пучка имеют одну длину волны λ в вакууме. Модель предполагает согласованные поляризации и когерентность. sin θ = λ/(2 n Λ), где θ — угол каждого пучка в стекле к плоскостям решётки. Период ограничен снизу значением λ/(2 n). Воздух принят с n = 1.</p>
 <p><b>Торец.</b> Два пучка проходят через одну плоскую полированную грань, перпендикулярную рабочим граням. Из непрерывности тангенциальных составляющих волновых векторов sin α = n sin θ = λ/(2 Λ). Разность векторов направлена по нормали к рабочим граням. Считывать на отражение нужно через рабочую грань. Ввод тех же пучков через большую лицевую поверхность даст другую ориентацию решётки.</p>
@@ -41,234 +33,8 @@ body{background:#f3f2ee;color:#191919}
 <p><b>Призмы.</b> Для ввода через рабочие поверхности обе призмы и каждый плоскопараллельный контактный слой должны иметь показатель больше q. При параллельных границах nп sin r = nж sin iж = nст sin i = q. Если прослойка пропускает луч, её показатель влияет на его ход внутри слоя и боковое смещение t tan iж. Углы снаружи сохраняются. Модель не учитывает клин, мениск, поглощение, многократные отражения и тонкоплёночные эффекты. При q > 1 из условия γ > 0 следует nп > √(q² + (q − 1)² cot² A). В призме r = arcsin(q/nп). Относительно внутренней нормали к входной грани ε = arcsin[nп sin(r − A)]. Угол пучка в воздухе к стеклу γ = 90° − A − ε. Для данной разводки берётся ветвь 0° &lt; γ &lt; 90°. Проверка ограничена центральными лучами.</p>
 <p><b>Стенд.</b> При двух одинаковых взаимно перпендикулярных плечах L расстояние OM = d = L/√2, MP = d / tan(β/2), β = γл + γп, ψ = (γл − γп)/2. O — делитель, M — середина базы зеркал, P — пересечение продолжений осей в воздухе. При вводе через торец γл = γп = α. Расчёт расстояний для призм не учитывает их размеры.</p>
 <p>По умолчанию n(λ) = a + b/λ² из исходного файла, λ в нм. Проверьте применимость дисперсии на вашей длине волны. При известном n введите его вручную.</p>
-<footer><a href="https://www.sigmaaldrich.com/US/en/product/sial/y0000167">Бензиловый спирт, n²⁰ᴰ</a> · <a href="https://doi.org/10.1088/0022-3727/41/22/224003">Moser et al., J. Phys. D 41, 224003</a> · <a href="https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection">OpenStax, преломление и ПВО</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13030547/">Условие симметричной записи, формула A3</a></footer>
-</details></section></div></article></main>
-<script>
-const $=id=>document.getElementById(id),groups=[
-['Стекло и стенд',['glass','n стекла вручную',''],['L','Плечо L, см',22],['a','Коэффициент a',1.4835694],['b','b, нм²',4341.674]],
-['Апертура торца',['T','Ширина T, мм',6],['h','Глубина h, мм',10],['beam','Пучок D, мм',2]],
-['Призмы и иммерсия',['l','n левой призмы',1.4438],['r','n правой призмы',1.4467],['A','A слева, °',45],['B','A справа, °',45],['c','n жидкости при λ',''],['gap','Толщина слоя, мкм','']],
-['Экспозиция',['p','P слева, мкВт',20],['u','P справа, мкВт',20],['D','Пятно дозы, мм',20],['F','Доза, мДж/см²',10]]]
-const hints=['При пустом n используем дисперсию из книги. Оба плеча стола одинаковы.','Пример размеров. T — чистая ширина между рабочими гранями. h — от торца до центра записи. D измеряется в воздухе поперёк пучка.','A — острый угол между входной и контактной гранями. Для бензилового спирта n²⁰ᴰ ≈ 1,539 при 589 нм. На 325 нм введите отдельное значение. Пустое поле n жидкости оставляет проверку жидкости открытой. Толщина указана для одного слоя с каждой стороны.','Замените примеры измерениями.']
-const fields=[['period','',1],['z','',325],...groups.flatMap(g=>g.slice(1))];
-$('extra').innerHTML=groups.map(([name,...rows],i)=>'<details id="group'+i+'" '+(i===2&&window.innerWidth>750?'open':'')+'><summary>'+name+'</summary>'+rows.map(([k,label,v])=>'<label>'+label+'<input autocomplete="off" inputmode="decimal" id="'+k+'" value="'+v+'"></label>').join('')+(i===2?'<label>Контакт<select id="medium" style="width:166px"><option value="ba">Бензиловый спирт</option><option value="other">Другая жидкость</option><option value="air">Воздух</option><option value="direct">Без прослойки</option></select></label>':'')+'<small>'+hints[i]+'</small></details>').join('')
-const {PI,sin,cos,tan,asin,sqrt,abs,min,max}=Math,R=PI/180,as=x=>asin(x)/R,fmt=(v,n=3)=>v.toFixed(n).replace('.',','),ang=x=>fmt(x)+'°',cards=a=>a.map(([name,v])=>'<span>'+name+'<b>'+v+'</b></span>').join('');
-const f=x=>fmt(abs(x)<.00005?0:x,4)+'°',valid=x=>Number.isFinite(x)&&x>0;
-const names={edge:'Один полированный торец',face:'Противоположные грани',prism:'Две контактные призмы'};
-function solve(input,unit,method){
-let medium=input.medium||'ba',label={ba:'Бензиловый спирт',air:'Воздух',other:'Иммерсионная жидкость',direct:'Прямой оптический контакт'}[medium];
-let {period,z,glass,L,l,r,A,B,c,a,b,T,h,beam}=input;
-if(!valid(period)||!valid(z))throw 'Введите положительный период или частоту и длину волны записи.';
-let m=glass===null?a+b/z**2:glass;
-if(!Number.isFinite(m)||m<=1)throw 'Уточните показатель стекла или коэффициенты дисперсии.';
-let P=unit==='um'?period*1000:unit==='freq'?1e6/period:period,u=z/(2*P),s=u/m;
-if(!(s>0&&s<=1+1e-14))throw 'Период недостижим в этом стекле. При λ = '+fmt(z,2)+' нм минимальный период равен '+fmt(z/(2*m),6)+' нм.';
-let theta=as(min(1,s)),q=sqrt(max(0,m*m-u*u)),alpha=u<1?as(u):null;
-if(medium==='air') c=1;
-if(medium==='direct') c=null;
-let missing=c===null&&medium!=='direct',pass=medium==='direct'||(!missing&&valid(c)&&c>=1&&c>q);
-let angle=(medium==='direct'||!pass)?null:as(q/c),gap=input.gap;
-let shift=angle!==null&&Number.isFinite(gap)&&gap>=0?gap*tan(angle*R):null;
-let layer={medium,label,c,missing,pass,angle,gap,shift};
-let options={edge:{},prism:{},face:{}};
-let g0=q<1?90-as(q):null;
-options.edge=u<1?{g:alpha,msg:'Нужен полированный торец под 90° к рабочей грани.'}:{reason:'При вводе из воздуха требуется Λ > '+fmt(z/2,4)+' нм.'};
-options.face=q<1?{g:g0,msg:'Без призм, угол к каждой нормали '+f(90-g0)+'.'}:{reason:'Для прямого ввода из воздуха нужно q < 1. Сейчас q = '+fmt(q,6)+'.'};
-function arm(N,A,side){
-if(!valid(N)||N<=1||!valid(A)||A>=90)throw 'Проверьте показатели и острые углы граней обеих призм.';
-if(q>=N)throw side+' призма не подходит. Требуется n > '+fmt(q,6)+'.';
-let r=as(q/N),j=r-A,h=N*sin(j*R);
-if(abs(h)>=1)throw side+' призма не допускает ввода из воздуха через заданную грань.';
-let e=as(h),g=90-A-e;if(!(g>0&&g<90))throw side+' призма требует изменения угла граней или разводки пучков.';
-return {N,A,r,j,e,g}}
-try{
-if(q>=max(l,r))throw 'Для обеих призм требуется n > '+fmt(q,6)+'. Введены '+fmt(l,4)+' и '+fmt(r,4)+'. Изменение угла граней не поможет.';
-let left=arm(l,A,'Левая'),right=arm(r,B,'Правая');
-if(!missing&&!pass)throw 'Проверьте контактный слой. Требуется n ≥ 1 и n > '+fmt(q,6)+'.';
-options.prism={left,right,msg:missing?'Углы рассчитаны при условии n жидкости > '+fmt(q,6)+'. Введите n при записи для проверки.':'Геометрия допускает ввод через заданные границы.'}
-}catch(e){options.prism={reason:String(e)}}
-let preferred=['prism','edge','face'].find(k=>!options[k].reason);
-let key=method==='auto'?preferred:method;
-let base={layer,options,preferred,key,z,P,theta,m,q,L,u};
-if(!key||options[key].reason)return {...base,blocked:true};
-let armset=options[key],left=armset.left||{g:armset.g},right=armset.right||{g:armset.g},beta=left.g+right.g,psi=(left.g-right.g)/2,d=valid(L)?L/sqrt(2):NaN,H=d/tan(beta*R/2);
-let fit=null
-if(key==='edge'&&[h,T,beam].every(valid)){
-let offset=h*tan(theta*R),width=2*offset+beam/cos(alpha*R),back=offset/tan(alpha*R);
-fit={T,h,beam,offset,width,back,maxD:max(0,(T-2*offset)*cos(alpha*R)),maxH:max(0,(T-beam/cos(alpha*R))/(2*tan(theta*R))),entry:d+H-back/10,center:d+H+(h-back)/10,works:width<=T+1e-10,room:!valid(L)||back<10*H}
-}
-return {...base,left,right,beta,psi,d,H,fit}
-}
-const blue='#195bbb',teal='#008577',navy='#16334b',gray='#5e7486',amber='#a05714',faint='#c7d7e1';
-function canvas(h){
-let buf='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="'+h+'" viewBox="0 0 900 '+h+'" style="font-family:Arial,sans-serif;background:white"><rect width="900" height="'+h+'" fill="white"/>';
-const poly=(a,c,s=c,w=1)=>buf+='<polygon points="'+a.join(' ')+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>',line=([x,y],[u,v],c=navy,w=2,d='')=>buf+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>',txt=(x,y,t,c=navy,z=17,a='middle',bold=0)=>buf+='<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="'+c+'" font-size="'+z+'" font-weight="'+(bold?700:400)+'">'+t+'</text>',dot=([x,y],c=navy,r=5)=>buf+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',
-arrow=(p,q,c,f=.57,w=3)=>{line(p,q,c,w);let x=p[0]+(q[0]-p[0])*f,y=p[1]+(q[1]-p[1])*f,a=Math.atan2(q[1]-p[1],q[0]-p[0]),u=cos(a),v=sin(a);poly([[x+7*u,y+7*v],[x-6*u-5*v,y-6*v+5*u],[x-6*u+5*v,y-6*v-5*u]],c)},
-arc=(p,r,b,e,c)=>{let pt=a=>[p[0]+r*cos(a*R),p[1]+r*sin(a*R)];buf+='<path d="M'+pt(b)+' A '+r+' '+r+' 0 0 1 '+pt(e)+'" stroke="'+c+'" stroke-width="2" fill="none"/>'};
-return {poly,line,txt,dot,arrow,arc,end:()=>buf+'</svg>'}}
-function plan({L,d,H,beta,psi,w,z}){
-let {poly,line,txt,dot,arrow,arc,end}=canvas(484),k=340/max(L,(d+H)/sqrt(2)),a=L*k,b=(d+H)*k/sqrt(2),X=87,Y=81,O=[X,Y],U=[X+a,Y],V=[X,Y+a],M=[X+a/2,Y+a/2],P=[X+b,Y+b],pt=(p,l,u)=>[p[0]+l*cos(u*R),p[1]+l*sin(u*R)];
-line(U,V,faint,1.6,'6 5');line(O,P,gray,1.6,'6 5');
-arrow(O,U,teal);arrow(O,V,blue);arrow(V,P,blue);arrow(U,P,teal);
-let tilt=45-beta/2;for(let [p,u] of [[U,(90-tilt)/2],[V,(90+tilt)/2]]){line(pt(p,-22,u),pt(p,22,u),navy,7)}
-poly([[X-11,Y-11],[X+11,Y-11],[X+11,Y+11],[X-11,Y+11]],'#e4f0f8',navy,2);line([X-11,Y-11],[X+11,Y+11]);
-txt(X-18,Y-19,'O',navy,18,'middle',1);if(a>85){txt(X+a/2,Y-13,'L',teal);txt(X-14,Y+a/2,'L',blue)}txt(U[0]+10,Y-29,'Зп',teal,18,'middle',1);txt(X-28,V[1]+14,'Зл',blue,18,'middle',1);
-if(a>85){dot(M,gray,4);txt(M[0]+10,M[1]-12,'M',gray)}dot(P,navy);txt(P[0]+13,P[1]+22,'P',navy,18,'middle',1);
-if(a>100)txt(X+a/4-10,Y+a/4+14,'d',gray);
-if(b-a/2>90){if(beta>23)txt((M[0]+P[0])/2-12,(M[1]+P[1])/2+16,'H',gray);arc(P,58,225-beta/2,225+beta/2,amber);if(beta>27)txt(P[0]-38,P[1]-22,'β',amber,19);else txt(P[0]-60,P[1]-12,'β',amber,18)}
-line([503,40],[503,449],faint,1);txt(539,53,'Вид сверху',navy,22,'start',1);txt(539,84,'Запись '+fmt(z,2)+' нм',gray,17,'start');
-let rows=[['Зеркало Зл',ang((135-beta/2)/2)],['Зеркало Зп',ang((45+beta/2)/2)],['Стекло',ang(45+psi)],['Плечо L',fmt(L)+' см'],['OP',fmt(d+H)+' см'],['Угол β',ang(beta)]];
-rows.forEach(([s,v],i)=>{let y=131+37*i;txt(539,y,s,gray,17,'start');txt(856,y,v,navy,18,'end',1);line([539,y+10],[856,y+10],faint,1)});
-txt(539,373,'Зл — левое зеркало',blue,17,'start',1);txt(539,401,'Зп — правое зеркало',teal,17,'start',1);txt(539,438,'Углы от горизонтали по часовой.',gray,16,'start');return end()}
-function block({left,right,theta,q,P,beta,layer}){
-let {poly,line,txt,dot,arrow,arc,end}=canvas(460),h=38,mid=315,sy=h/tan(theta*R);
-let size=max(...[left,right].map(v=>sy+138*cos(v.r*R)+138*sin(v.r*R)/tan(v.A*R))),k=min(1,222/size);
-h*=k;sy*=k;
-let liquid=layer.medium!=='direct',w=liquid?min(16,layer.angle===null?16:37/max(1e-8,tan(layer.angle*R))):0;
-let lift=layer.angle===null?0:w*tan(layer.angle*R);
-for(let s of [-1,1])if(liquid){
-let gx=450+s*h,px=gx+s*w;
-poly([[gx,85],[px,85],[px,374],[gx,374]],'#ffda83','#c18926',1);
-line([px,85],[450+s*99,57],amber,1.3);
-}
-if(liquid)txt(450,52,layer.label+'   × 2',amber,16,'middle',1);
-poly([[450-h,63],[450+h,63],[450+h,374],[450-h,374]],'#f7edd6','#c4a26c',1.5);
-for(let x=450-h+6;x<450+h-2;x+=6)line([x,275],[x,356],'#c7964c',1.1);
-for(let [s,v,c,name] of [[-1,left,blue,'Левая призма'],[1,right,teal,'Правая призма']]){
-let W=450+s*(h+w),U=[W,mid-sy-lift],G=[450+s*h,mid-sy],x=138*k*sin(v.r*R),y=138*k*cos(v.r*R),E=[W+s*x,U[1]-y],top=E[1]-x/tan(v.A*R),extra=min(290-x, (374-E[1])*tan(v.A*R)),outer=W+s*(x+extra),base=E[1]+extra/tan(v.A*R);
-poly([[W,top],[outer,base],[outer,374],[W,374]],s<0?'#e1edfc':'#dbf2ee',c,1.4);
-let len=min((E[1]-47)/cos(v.g*R),(s<0?E[0]-36:864-E[0])/sin(v.g*R));
-let src=[E[0]+s*len*sin(v.g*R),E[1]-len*cos(v.g*R)];
-line([E[0]+s*80*cos(v.A*R),E[1]-80*sin(v.A*R)],[E[0]-s*60*cos(v.A*R),E[1]+60*sin(v.A*R)],gray,1.5,'5 4');
-line([W+s*104,U[1]],[W,U[1]],gray,1.5,'5 4');
-arrow(src,E,c);arrow(E,U,c,.52);if(liquid)line(U,G,c,2.7,layer.missing?'3 3':'');line(G,[450,mid],c,3);dot(E,c,4);
-txt(450+s*304,30,name,c,19,'middle',1);
-txt(450+s*354,258,'ε = '+ang(v.e),c,17);txt(450+s*354,288,'r = '+ang(v.r),c,17);txt(450+s*354,318,'γ = '+ang(v.g),c,17);
-}
-dot([450,mid],amber,5);txt(450,24,'Стекло',navy,19,'middle',1);
-txt(450,409,'Внутри стекла угол между пучками равен '+ang(2*theta),navy,18,'middle',1);txt(450,440,'Период Λ = '+fmt(P,3)+' нм. '+(liquid?(layer.missing?'Пунктир в жидкости условный. Уточните n при записи.':'Толщина слоя иммерсии показана условно.'):'Штриховка показывает плоскости решётки.'),gray,16);
-return end()}
-function edgePlot({P,z,m,theta,beta,fit}){
-let a=beta/2,{poly,line,txt,dot,arrow,arc,end}=canvas(408),X=326,Y=201;
-let span=min(294,77/max(1e-14,tan(theta*R))),dy=span*tan(theta*R),C=X+span;
-let half=fit?max(36,min(107,span*fit.T/(2*fit.h))):max(76,dy+24),th=max(dy+13,half),exit=min(823,C+min(145,span*.7));
-let w=fit?span*fit.beam/(2*fit.h*cos(a*R)):0;let len=min(279,(115-dy)/max(1e-15,tan(a*R))),xb=X-len;
-txt(28,32,'Запись  '+fmt(z,1)+' нм',navy,20,'start',1);txt(873,32,'Период  '+fmt(P,3)+' нм',navy,20,'end',1);
-line([28,47],[872,47],faint,1);
-poly([[X,Y-th],[837,Y-th],[837,Y+th],[X,Y+th]],'#f2f7fb','#b5c9db',1.3);
-for(let s of [-1,1])line([X,Y+s*th],[837,Y+s*th],navy,3);
-line([X,Y-th],[X,Y+th],amber,4);
-line([25,Y],[844,Y],gray,1.3,'7 5');
-txt(29,78,'Воздух',gray,17,'start',1);txt(X+19,78,'Стекло    n = '+fmt(m,5),navy,17,'start',1);
-if(fit&&fit.works&&w<70&&dy+w<=th+.1){
-for(let sign of [-1,1]){
-let y=Y+sign*dy,ys=y+sign*len*tan(a*R),col=sign===1?'#195bbb16':'#00857718';
-if(abs(ys-Y)+w<146)poly([[xb,ys-w],[X,y-w],[C,Y-w],[C,Y+w],[X,y+w],[xb,ys+w]],col,'none',0)
-else poly([[X,y-w],[C,Y-w],[C,Y+w],[X,y+w]],col,'none',0)
-}}
-for(let k=-4;k<=4;k++)line([C-min(51,span*.46),Y+k*5],[C+min(51,span*.46),Y+k*5],'#bf7924',1.7)
-for(let [s,col] of [[-1,teal],[1,blue]]){
-let y=Y+s*dy,E=[X,y],p=[xb,y+s*len*tan(a*R)];
-line([X-min(190,len),y],[X+min(95,span),y],gray,1.15,'4 4');
-arrow(p,E,col,.47,3.4);arrow(E,[C,Y],col,.54,3.4);line([C,Y],[exit,Y-s*(exit-C)*tan(theta*R)],col,2.4,'6 4');dot(E,col,4.2);
-let rad=min(106,len*.72);if(s<0)arc(E,rad,180,180+a,col);else arc(E,rad,180-a,180,col)
-txt(26,s<0?102:310,(s<0?'Зп   +':'Зл   −')+ang(a),col,17,'start',1)
-}
-dot([C,Y],amber,5);txt(C+10,Y-35,'C',amber,17,'start',1);
-let g=792;arrow([g,Y-th-15],[g,Y-10],amber,.68,2.6);line([g,Y+8],[g,Y+th-9],amber,1.6,'4 4');txt(g,78,'K',amber,18,'middle',1)
-line([X,324],[C,324],gray,1.4);for(let x of [X,C])line([x,319],[x,329],gray,1.4);
-txt(X-12,329,'Входной торец',amber,16,'end',1);txt((X+C)/2,348,fit?'h = '+fmt(fit.h,2)+' мм':'Глубина h',navy,16);
-line([28,364],[872,364],faint,1);
-txt(28,391,'В воздухе  '+ang(beta),navy,18,'start',1);txt(450,391,'В стекле  '+ang(2*theta),navy,18,'middle',1);txt(872,391,'θ = '+ang(theta),navy,18,'end',1);
-return end()}
-function facePlot({theta,beta,P,z,m}){
-let {poly,line,txt,dot,arrow,arc,end}=canvas(378),C=[450,201],g=beta/2,h=min(104,72*tan(theta*R)),sy=h/tan(theta*R);
-txt(28,34,'Ввод через рабочие грани',navy,20,'start',1);txt(872,34,'Λ = '+fmt(P,3)+' нм',navy,20,'end',1)
-poly([[450-h,61],[450+h,61],[450+h,309],[450-h,309]],'#f2f7fb',navy,2);
-for(let i=-4;i<=4;i++)line([450+6*i,154],[450+6*i,258],'#c78c34',1.5);
-for(let [s,col] of [[-1,blue],[1,teal]]){
-let E=[450+s*h,201-sy],l=min(273,(E[1]-62)/max(1e-15,cos(g*R)));
-line([450+s*367,E[1]],E,gray,1.5,'5 5');arrow([E[0]+s*l*sin(g*R),E[1]-l*cos(g*R)],E,col);
-arrow(E,C,col);dot(E,col,4);txt(450+s*298,262,'i = '+ang(90-g),col,18,'middle',1)}
-dot(C,amber,5);txt(450,349,'Угол пучков в воздухе '+ang(beta)+'    /    в стекле '+ang(theta*2),navy,18,'middle',1);return end()}
-function fallback(v){
-let {poly,line,txt,dot,arrow,arc,end}=canvas(315)
-txt(450,45,'Требуемые направления в стекле',navy,21,'middle',1)
-let c=[450,210],t=v.theta*R;line([450,58],[450,248],gray,1.5,'5 4');
-for(let [s,col] of [[-1,blue],[1,teal]]){arrow([450+s*145*sin(t),210-145*cos(t)],c,col);txt(450+s*253,139,'θ = '+ang(v.theta),col,19,'middle',1)}
-dot(c,amber,4);txt(450,282,'Угол между пучками '+ang(v.theta*2)+'. Показаны только внутренние лучи.',navy,18);return end()}
-function layerSummary(v,input){
-let {q,layer:l,options,z,key,blocked}=v,fr=x=>fmt(x,6),good=x=>valid(x)&&x>1&&x>q;
-let row=(name,n,status)=>'<tr><td>'+name+'</td><td>'+n+'</td><td>'+status+'</td></tr>';
-let arm=(name,n,A)=>{
-let reason='Проверьте n и A';
-if(valid(n)&&n>1&&valid(A)&&A<90){
-if(!good(n))reason='n ≤ q';
-else{let h=n*sin((as(q/n)-A)*R),g=abs(h)>=1?NaN:90-A-as(h);reason=abs(h)>=1?'Нет ввода':g<=0||g>=90?'Проверьте грань':'Проходит'}}
-return row(name,valid(n)?fr(n):'—',reason)};
-let lim=q>1&&valid(input.A)&&input.A<90&&valid(input.B)&&input.B<90?[input.A,input.B].map(A=>Math.hypot(q,(q-1)/tan(A*R))):null;
-let note=lim?'Для положительного угла γ в этой разводке требуется n левой призмы > '+fr(lim[0])+' и правой > '+fr(lim[1])+'. Это нижняя граница. Калькулятор отдельно проверяет ввод через наклонные грани.':'';
-return '<details '+(key==='prism'||blocked||window.innerWidth>750?'open':'')+'><summary>Призмы и иммерсия при '+fmt(z,2)+' нм</summary><p>'+(key!=='prism'&&!blocked?'Проверка альтернативы с призмами. В показанной схеме иммерсия не нужна. ':'')+'Для параллельных поверхностей необходимо n > q = '+fr(q)+' во всех промежуточных средах.</p><table><thead><tr><th>Среда</th><th>n при записи</th><th>Проверка</th></tr></thead><tbody>'+arm('Левая призма',input.l,input.A)+row(l.label,l.medium==='direct'?'—':valid(l.c)?fr(l.c):'—',l.medium==='direct'?'Нет слоя':l.missing?'Уточните n':l.pass?'Проходит':'Нет ввода')+arm('Правая призма',input.r,input.B)+'</tbody></table><p>'+note+'</p>'+(l.angle===null?'':'<p>Требуемый угол в прослойке к нормали '+f(l.angle)+'. '+(l.shift===null?'Введите толщину слоя для расчёта смещения.':'За один слой луч смещается вдоль грани на '+fmt(l.shift,3)+' мкм.')+'</p>')+(l.medium==='ba'?'<p>Справочное n²⁰ᴰ = 1,539 соответствует линии D натрия. В качестве n на длине волны записи это число автоматически не используется.</p>':'')+'</details>'
-}
-function result(v,input){
-$('layers').innerHTML=layerSummary(v,input);
-let {key,options,preferred,blocked,P,z,m,theta,q,left,right,beta,psi,fit,d,H,L}=v;
-$('alternatives').innerHTML=['prism','edge','face'].map(k=>'<p><b>'+names[k]+'</b> '+(options[k].reason||options[k].msg)+' '+(options[k].reason?'':'<button type="button" data-type="'+k+'">Показать</button>')+'</p>').join('');
-$('group1').className=key==='edge'?'':'inactive';$('group2').className=key==='prism'?'':'inactive';
-$('scheme').textContent=blocked?'ПРОВЕРКА ГЕОМЕТРИИ':$('method').value==='auto'?'АВТОМАТИЧЕСКИЙ ВЫБОР':'РУЧНОЙ ВЫБОР';
-$('title').textContent=blocked?'Ввод невозможен в выбранной схеме':names[key];
-if(blocked){
-$('fig2').innerHTML=fallback(v);$('exp2').disabled=false;
-$('status').innerHTML='<div class="error">'+(key?options[key].reason:'Уточните параметры призм и контактного слоя.')+(preferred?' <button data-type="'+preferred+'">Перейти к схеме «'+names[preferred]+'»</button>':'')+'</div>';return}
-let edge=key==='edge',prism=key==='prism',a=45+psi,alpha=beta/2,straight=beta>=180-1e-8;
-$('fig2').innerHTML=edge?edgePlot(v):prism?block(v):facePlot(v);$('exp2').disabled=false;
-$('metrics').innerHTML=cards([[edge?'От нормали торца':'К плоскости в стекле',f(edge?alpha:theta)],['Угол в воздухе',f(beta)],['Угол в стекле',f(2*theta)],['Частота',fmt(1e6/P,2)+' мм⁻¹']]);
-$('status').innerHTML='<div class="note">'+(edge?'Оба пучка входят в один полированный торец. Рабочие грани показаны тёмными горизонтальными линиями. Через них решётку считывают на отражение. K направлен поперёк пластины.':prism?'Каждая призма контактирует со своей рабочей гранью стекла. Проверяйте n при длине волны записи.':'Каждый пучок входит из воздуха через свою рабочую грань. Угол к её нормали равен '+f(90-alpha)+'.')+'</div>';
-$('choice').textContent=(edge?'Узел на рисунке повёрнут относительно плана стола. C — центр записи. Показаны оси пучков. Размеры и шаг штриховки условны. ':'Рисунок показывает центральные лучи. ')+(!prism&&options.prism.reason?'Для схемы с призмами есть ограничение. '+options.prism.reason:'');
-if(prism&&v.layer.missing)$('status').innerHTML+='<div class="error">Углы условные. Для жидкости требуется n > '+fmt(q,6)+' при '+fmt(z,2)+' нм. Уточните n жидкости и её пропускание.</div>';
-if(edge){
-if(!fit)$('fit').innerHTML='<div class="error">Углы определены. Для проверки апертуры введите T, h и D больше нуля.</div>';
-else $('fit').innerHTML='<div class="'+(fit.works&&fit.room?'ok':'error')+'">'+(fit.works?'По заданным размерам пучки проходят по ширине торца.':'При выбранной глубине оба пучка целиком не помещаются. Увеличьте ширину торца либо уменьшите D или h.')+' Нужно '+fmt(fit.width,3)+' мм при T = '+fmt(fit.T,3)+' мм.'+(fit.room?'':' Торец оказался до базы зеркал. Увеличьте L или уменьшите h.')+'</div><p>Центры на торце располагаются на ±'+fmt(fit.offset,3)+' мм от середины. При h = '+fmt(fit.h,3)+' мм максимальный диаметр D равен '+fmt(fit.maxD,3)+' мм. При D = '+fmt(fit.beam,3)+' мм максимальная глубина равна '+fmt(fit.maxH,3)+' мм. Проверка относится к сечению на рисунке.</p>'
-}
-$('setpanel').hidden=false;
-let rows=straight?[]:[['Зеркальная поверхность',(135-alpha)/2,(45+alpha)/2],['Луч от зеркала',45-alpha,45+alpha]];
-if(prism&&v.layer.angle!==null)rows.push(['В прослойке к нормали',v.layer.angle,v.layer.angle]);if(prism)rows.push(['Входная грань призмы',a+left.A,a-right.A],['Падение к нормали ε',left.e,right.e],['Пучок в призме у стекла',left.r,right.r]);
-if(edge)rows.push(['От нормали торца в воздухе',-alpha,alpha],['От нормали торца в стекле',-theta,theta]);
-if(!edge&&!prism)rows.push(['К нормали рабочей грани',90-alpha,90-alpha])
-rows.push(['К рабочей плоскости в воздухе',left.g,right.g])
-let panel='<table><thead><tr><th>Вид сверху</th><th>Зл, слева</th><th>Зп, справа</th></tr></thead><tbody>'+rows.map(([t,l,r])=>'<tr><td>'+t+'</td><td>'+f(l)+'</td><td>'+f(r)+'</td></tr>').join('')+'</tbody></table>';
-$('setting').innerHTML=panel+(straight?'<p class="error">Точно встречные пучки. Разведите их с двух сторон по одной оси. Треугольная схема с раздельными трассами в этом пределе вырождается.</p>':'<p class="note">Зл находится внизу слева, Зп вверху справа. Поверхности зеркал, лучи и грани отсчитывайте от горизонтали вправо по часовой стрелке. Учитывайте ноль своего столика. Ориентация прямой задана с точностью до 180°.</p><p><b>Рабочие грани под '+f(a)+'.</b> '+(edge?'Плоскость входного торца под 135°. Его нормаль совпадает с диагональю OP и направлена под 45°. От этой нормали минус означает поворот против часовой стрелки.':prism?'Поверните сборку от OP на '+f(abs(psi))+(abs(psi)<.00005?'':psi<0?' против часовой стрелки':' по часовой стрелке')+'. Положительный ε отсчитывается от внутренней нормали к входной грани слева по часовой стрелке, справа против.':'Плоскости решётки параллельны рабочим граням.')+'</p>');
-$('report').textContent='Λ = '+fmt(P,5)+' нм. Запись '+fmt(z,3)+' нм. Стекло n = '+fmt(m,7)+'. '+(prism?'Слева n = '+fmt(left.N,6)+', A = '+f(left.A)+'. Справа n = '+fmt(right.N,6)+', A = '+f(right.A)+'. '+(v.layer.label+(v.layer.c===null?'.':' n = '+fmt(v.layer.c,6)+'.')):'Призмы сняты.');
-if(!straight){
-$('bench').hidden=false;
-if(Number.isFinite(H)){
-$('fig1').innerHTML=plan(v);$('exp1').disabled=false;
-$('place').textContent='O — делитель. P — пересечение продолжений осей в воздухе. '+(edge&&fit&&fit.room?'От O вдоль диагонали OP до входного торца '+fmt(fit.entry,4)+' см, до центра записи C '+fmt(fit.center,4)+' см.':prism?'Реальное положение центра записи зависит от размеров призм и толщины образца.':'Преломление сдвигает центр записи относительно P.')
-}else $('place').textContent='Укажите положительную длину плеча L для разметки стола.'
-}}
-function refresh(){
-let input=Object.fromEntries(fields.map(([k])=>{let v=$(k).value.trim().replace(',','.');return[k,v===''?(k==='c'||k==='gap'||k==='glass'?null:NaN):Number(v)]}));
-input.medium=$('medium').value||'ba'
-$('c').disabled=['air','direct'].includes(input.medium);$('gap').disabled=input.medium==='direct'
-let {p,u,D,F}=input;
-$('time').innerHTML=([p,u,D,F].every(valid))?'<div class="grid">'+cards([['Площадь',fmt(PI*(D/20)**2)+' см²'],['Мощность',fmt(p+u,2)+' мкВт'],['Время',fmt(F*1000*PI*(D/20)**2/(p+u)/60,2)+' мин'],['Видность до',fmt(2*sqrt(p*u)/(p+u))]])+'</div>':'<p class="error">Проверьте мощности, диаметр и дозу.</p>';
-$('labelperiod').textContent=$('unit').value==='freq'?'Частота, мм⁻¹':$('unit').value==='um'?'Период Λ, мкм':'Период Λ, нм';
-for(let k of ['layers','setting','report','fig1','fig2','metrics','fit','choice','status','place','alternatives','scheme'])$(k).innerHTML='';
-$('exp1').disabled=$('exp2').disabled=true;$('bench').hidden=$('setpanel').hidden=true
-try{result(solve(input,$('unit').value,$('method').value),input)}
-catch(e){$('title').textContent='Проверьте исходные данные';$('status').innerHTML='<div class="error"></div>';$('status').firstChild.textContent=String(e)}
-}
-let last='um'
-function periodSet(v,unit){last=$('unit').value=unit;$('period').value=String(v).replace('.',',');$('method').value='auto';refresh()}
-$('inputs').addEventListener('input',ev=>{if(ev.target.id!=='unit')refresh()});
-$('unit').onchange=()=>{
-let v=Number($('period').value.trim().replace(',','.')),k=$('unit').value;
-if(valid(v)){let nm=last==='um'?v*1000:last==='freq'?1e6/v:v;let next=k==='um'?nm/1000:k==='freq'?1e6/nm:nm;$('period').value=String(Number(next.toPrecision(13))).replace('.',',')}
-last=k;refresh()};
-$('method').onchange=refresh;
-$('one').onclick=()=>periodSet(1,'um');$('short').onclick=()=>periodSet(177.462324392,'nm');$('uv').onclick=()=>periodSet(110,'nm');
-$('medium').onchange=refresh;$('reset').onclick=()=>{$('medium').value='ba';fields.forEach(([k,label,v])=>$(k).value=String(v));periodSet(1,'um')};
-for(let id of ['alternatives','status'])$(id).onclick=ev=>{if(ev.target.dataset.type){$('method').value=ev.target.dataset.type;refresh();$('diagram').scrollIntoView({behavior:'smooth'})}}
-for(let i of [1,2])$('exp'+i).onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('fig'+i).innerHTML],{type:'image/svg+xml;charset=utf-8'}));a.download=i===1?'Схема_стенда.svg':'Ход_лучей.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-refresh()
-</script><script src="bridge.js"></script></body></html>
+<p><a href="https://www.sigmaaldrich.com/US/en/product/sial/y0000167">Бензиловый спирт, n²⁰ᴰ</a> · <a href="https://doi.org/10.1088/0022-3727/41/22/224003">Moser et al., J. Phys. D 41, 224003</a> · <a href="https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection">OpenStax, преломление и ПВО</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13030547/">Условие симметричной записи, формула A3</a></p>
+</details></div></div></main>
+<footer><span>Павел Розанов</span><span>Лазерная физика и фотоника</span></footer>
+
+<script src="record.js?v=2"></script><script src="bridge.js?v=2"></script></body></html>

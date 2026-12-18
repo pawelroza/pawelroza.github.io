@@ -13,7 +13,11 @@
  function load(){
   let saved='';
   try{saved=localStorage.getItem(key)||''}catch{}
+  const incoming=new URLSearchParams(location.hash.slice(1));
   const params=new URLSearchParams(location.hash.slice(1)||saved);
+  if(incoming.has('period')&&!incoming.has('z')){
+   for(const [k,v] of new URLSearchParams(saved))if(!params.has(k))params.set(k,v);
+  }
   for(const k of keys){
    const el=$(k),v=params.get(k);
    if(v===null||v.length>36)continue;
