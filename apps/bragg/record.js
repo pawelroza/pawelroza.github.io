@@ -44,14 +44,17 @@ let left=arm(l,A,'Левая'),right=arm(r,B,'Правая');
 if(!missing&&!pass)throw 'Проверьте контактный слой. Требуется n ≥ 1 и n > '+fmt(q,6)+'.';
 options.prism={left,right,msg:missing?'Углы рассчитаны при условии n жидкости > '+fmt(q,6)+'. Введите n при записи для проверки.':'Геометрия допускает ввод через заданные границы.'}
 }catch(e){options.prism={reason:String(e)}}
-let preferred=['prism','edge','face'].find(k=>!options[k].reason);
-if(method==='auto'&&preferred==='prism'&&missing){
- preferred=['edge','face'].find(k=>!options[k].reason)||preferred;
-}
-if(method==='auto'&&preferred==='edge'&&!options.face.reason&&[h,T,beam].every(valid)){
- const width=2*h*tan(theta*R)+beam/cos(alpha*R);
- if(width>T+1e-10)preferred='face';
-}
+// Prefer verified access over a missing liquid index or a clipped end face.
+const edgeKnown=alpha!==null&&[h,T,beam].every(valid);
+const edgeFits=edgeKnown&&2*h*tan(theta*R)+beam/cos(alpha*R)<=T+1e-10
+  &&(!valid(L)||h*tan(theta*R)<10*L/sqrt(2));
+const preference=[
+  ...(!missing?['prism']:[]),
+  ...(edgeFits?['edge']:[]),
+  'face','prism','edge'
+];
+const preferred=preference.find(k=>!options[k].reason);
+if(edgeKnown&&!edgeFits)options.edge.msg+=' Для заданных размеров не хватает ширины торца или места на столе.';
 let key=method==='auto'?preferred:method;
 let base={layer,options,preferred,key,z,P,theta,m,q,L,u};
 if(!key||options[key].reason)return {...base,blocked:true};
@@ -497,4 +500,3 @@ function recordingMethods(){
 recordingMethods();
 $('reflectionMath').insertAdjacentHTML('beforeend','<div id="recordWorking" class="working"></div>');
 refresh();
-
