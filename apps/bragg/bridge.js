@@ -1,5 +1,5 @@
 (()=>{
- const keys=['unit','method','medium',...fields.map(row=>row[0])],key='lab-v1-bragg';
+ const keys=['kind','unit','method','medium',...fields.map(row=>row[0])],key='lab-v1-bragg';
  function query(){
   return new URLSearchParams(keys.map(k=>[k,$(k).value])).toString();
  }
@@ -15,6 +15,7 @@
   try{saved=localStorage.getItem(key)||''}catch{}
   const incoming=new URLSearchParams(location.hash.slice(1));
   const params=new URLSearchParams(location.hash.slice(1)||saved);
+  if(!params.has('kind'))params.set('kind','r');
   if(incoming.has('period')&&!incoming.has('z')){
    for(const [k,v] of new URLSearchParams(saved))if(!params.has(k))params.set(k,v);
   }
@@ -31,7 +32,7 @@
  };
  $('reset').addEventListener('click',()=>history.replaceState(null,'',location.pathname));
  $('csv').onclick=()=>{
-  const rows=[['Входные данные','Значение'],...keys.map(k=>[$(k).parentNode.firstChild.textContent.trim(),$(k).tagName==='SELECT'?$(k).selectedOptions[0].textContent:$(k).value]),[],['Результаты']];
+  const rows=[['Входные данные','Значение'],...keys.filter(k=>transmission()?!['T','h','beam','l','r','A','B','c','gap','medium','method'].includes(k):!['width','depth','dia'].includes(k)).map(k=>[$(k).parentNode.firstChild.textContent.trim(),$(k).tagName==='SELECT'?$(k).selectedOptions[0].textContent:$(k).value]),[],['Результаты']];
   for(const id of ['title','metrics','status','choice','setting','fit','report','time']){
    const e=$(id);if(!e.innerText.trim())continue;
    if(e.querySelector('tr'))e.querySelectorAll('tr').forEach(r=>rows.push([...r.cells].map(c=>c.innerText)));

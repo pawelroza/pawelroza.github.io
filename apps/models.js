@@ -64,12 +64,35 @@ const models={
   }
  },
  designer:{
-  fields:s=>[mode('Найти период','Найти длину волны','Найти угол'),...(s.mode===1?[]:[field('wave','Длина волны считывания λ',839.1,'wave')]),...(s.mode===0?[]:[field('period','Период Λ',300,'wave')]),
+  fields:s=>[mode('Найти период','Найти длину волны','Найти угол'),menu('kind','Тип решётки',['Отражательная','Пропускающая']),...(s.mode===1?[]:[field('wave','Длина волны считывания λ',839.1,'wave')]),...(s.mode===0?[]:[field('period','Период Λ',300,'wave')]),
    field('n','n стекла при считывании',1.49,'','index'),
    ...(s.mode===2?[]:[menu('side','Где задан угол?',['В стекле','В воздухе']),field('theta','Угол от нормали',0,'angle','zero')])],
   hint:'0° означает падение по нормали. Значение n = 1,49 дано для примера. Подставьте показатель вашего стекла при считывании.',
   math:'Первый порядок, плоскости решётки параллельны поверхности. λ = 2 n Λ cos θ, где θ — внутренний угол от нормали. Для воздуха sin α = n sin θ. При n sin θ ≥ 1 прямой ввод из воздуха невозможен. Дисперсия, усадка и термообработка не моделируются. При поиске λ уточните n для полученной длины волны.',
-  solve({mode,wave,period,n,side,theta}){
+  solve({mode,wave,period,n,side,theta,kind=0}){
+   if(kind===1){
+    if(mode===2){
+     const u=wave/(2*n*period);
+     check(u<1,'Увеличьте период. Для прохождения внутри стекла он должен быть больше '+(wave*1e9/(2*n)).toPrecision(7)+' нм.');
+     theta=Math.asin(u);
+    }else{
+     check(theta>0&&theta<pi/2,'Задайте угол больше 0° и меньше 90°. При нормальном падении нет решения первого порядка для ненаклонных штрихов.');
+     if(side)theta=Math.asin(Math.sin(theta)/n);
+     if(mode===0)period=wave/(2*n*Math.sin(theta));
+     else wave=2*n*period*Math.sin(theta);
+    }
+    const tangent=n*Math.sin(theta),ext=tangent<1?Math.asin(tangent):null;
+    const minAngle=Math.min(5,theta/deg*.65);
+    return {geometry:{theta,ext,wave,period,n,transmission:true},
+     lead:['Нужный период решётки','Длина волны Брэгга',ext===null?'Угол внутри стекла':'Угол установки в воздухе'][mode],
+     value:[stat('',period*1e9,'нм'),stat('',wave*1e9,'нм'),stat('',(ext??theta)/deg,'°')][mode],
+     stats:[stat('Период Λ',period*1e9,'нм'),stat('Длина волны',wave*1e9,'нм'),stat('Частота штрихов',.001/period,'мм⁻¹'),
+      stat('Угол в стекле',theta/deg,'°'),ext===null?stat('Ввод из воздуха','Недоступен'):stat('Угол в воздухе',ext/deg,'°'),
+      ext===null?stat('Разнос в стекле',2*theta/deg,'°'):stat('Разнос порядков в воздухе',2*ext/deg,'°')],
+     plot:mode===0?graph('θ в стекле, °','Требуемый период, нм',minAngle,90,x=>wave*1e9/(2*n*Math.sin(x*deg)),[[theta/deg,'θ']]):graph('θ в стекле, °','Длина волны Брэгга, нм',0,90,x=>2*n*period*1e9*Math.sin(x*deg),[[theta/deg,'θ']]),
+     note:'Углы даны от нормали. На графике показаны внутренние углы, включая недоступные из воздуха. Усадка при обработке не учитывается.',
+     links:[link('Рассчитать углы записи →','bragg',{kind:'t',unit:'nm',period:nm(period),method:'auto'})]};
+   }
    if(mode===2){
     let u=wave/(2*n*period);
     check(u<=1+1e-14,'Для этой длины волны нужен период не менее '+(wave*1e9/(2*n)).toPrecision(7)+' нм.');
@@ -88,7 +111,7 @@ const models={
     stats:[stat('Период Λ',period*1e9,'нм'),stat('Длина волны',wave*1e9,'нм'),stat('Частота штрихов',.001/period,'мм⁻¹'),stat('Угол в стекле',theta/deg,'°'),air?stat('Угол в воздухе',Math.asin(sin)/deg,'°'):stat('Ввод из воздуха','Недоступен'),stat('При нормальном падении',2*n*period*1e9,'нм')],
     plot:mode===0?graph('θ в стекле, °','Требуемый период, нм',0,Math.min(89.99999999999999,Math.max(50,theta/deg+(90-theta/deg)*.2)),x=>wave*1e9/(2*n*Math.cos(x*deg)),[[theta/deg,'θ']]):graph('θ в стекле, °','Длина волны Брэгга, нм',0,90,x=>2*n*period*1e9*Math.cos(x*deg),[[theta/deg,'θ']]),
     note:(air?'':'Из воздуха через плоскую грань этот угол недоступен. Проверьте ввод через призму. ')+'В расчёт записи передаётся период без поправки на усадку.',
-    links:[link('Рассчитать углы записи →','bragg',{unit:'nm',period:nm(period),method:'auto'})]};
+    links:[link('Рассчитать углы записи →','bragg',{kind:'r',unit:'nm',period:nm(period),method:'auto'})]};
   }
  }
 };

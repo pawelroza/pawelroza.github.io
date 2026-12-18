@@ -162,3 +162,12 @@ td:first-child,th:first-child{text-align:left}
  [data-app=bragg] .layout{display:block}
  [data-app=bragg] :is(#fig1,#fig2) svg{filter:none;opacity:1}
 }
+
+#kinds{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:0 0 16px}
+#kinds button{border:0;border-bottom:3px solid transparent;border-radius:0;font-size:16px;padding:4px 2px 11px;color:var(--muted)}
+#kinds button[aria-pressed=true],#kinds button:hover{border-color:var(--info);color:var(--info)}
+#through label{margin-top:12px}
+#through{padding:10px 0;border:0;border-radius:0;border-top:1px solid var(--line)}
+#kindTitle{font-size:clamp(29px,3.8vw,48px)}
+@media(max-width:500px){#kinds{gap:10px;justify-content:space-between}#kinds button{font-size:clamp(12px,3.7vw,15px)}}
+@media print{#kinds{display:none}}

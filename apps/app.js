@@ -59,10 +59,41 @@ function pickButtons(parent,items,choose,selected){
   button.onclick=()=>choose(k);parent.append(button);
  }
 }
+function chooseKind(i){
+ if(s.kind===i)return;
+ s.kind=i;
+ if(i&&s.mode!==2&&parse(s.theta)===0)put('theta',30*deg);
+ build();
+}
 function buildTasks(){
+ if(app==='designer'){
+  pickButtons(by('kinds'),[[0,'Отражательная'],[1,'Пропускающая']],chooseKind,s.kind);
+  by('kindTitle').textContent=s.kind?'Пропускающая решётка':'Отражательная решётка';
+ }
  const order=app==='beam'?[2,3,0,1]:tasks.map((_,i)=>i);
  pickButtons(by('tasks'),order.map(i=>[i,tasks[i][0]]),changeTask,s.mode);
- by('intent').textContent=tasks[s.mode][1];
+ by('intent').textContent=s.kind?[
+  'Какой период нужен, чтобы свет заданной длины волны отклонялся при прохождении через решётку? Укажите угол падения от нормали.',
+  'Какая длина волны будет дифрагировать в первом порядке при заданном периоде и угле?',
+  'Под каким углом направить лазер на готовую решётку? Введите длину волны и период.'
+ ][s.mode]:tasks[s.mode][1];
+}
+function transmissionSketch({theta,ext}){
+ const height=Math.min(58,85/Math.tan(theta)),dx=height*Math.tan(theta);
+ const dy=ext===null?0:Math.min(56,102/Math.tan(ext)),ex=ext===null?0:dy*Math.tan(ext);
+ const top=130-height,bot=130+height,x=230-dx;
+ let img='<svg viewBox="0 0 480 266" role="img" aria-label="Ход лучей при считывании пропускающей решётки" font-family="Arial" font-size="15" fill="var(--fg)">';
+ img+='<rect x="14" y="'+top+'" width="452" height="'+2*height+'" fill="var(--info)" fill-opacity=".08" stroke="var(--muted)"/>';
+ for(let k=26;k<460;k+=12)img+='<path stroke="var(--info)" opacity=".26" d="M'+k+' '+top+'v'+2*height+'"/>';
+ function arrow(x1,y1,x2,y2,zero=false){
+  const c=zero?'var(--muted)':'var(--info)';
+  img+='<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+c+'" stroke-width="'+(zero?1.8:2.8)+'" '+(zero?'stroke-dasharray="6 4"':'')+'/>';
+  if(Math.hypot(x1-x2,y1-y2)>22)img+='<path fill="'+c+'" d="M-6 -4L6 0L-6 4Z" transform="translate('+((x1+x2)/2)+' '+((y1+y2)/2)+') rotate('+Math.atan2(y2-y1,x2-x1)/deg+')"/>';
+ }
+ img+='<path d="M'+x+' 10V245" stroke="var(--muted)" stroke-dasharray="3 4"/>';
+ arrow(x,top,230,130);arrow(230,130,x,bot);arrow(230,130,230+dx,bot,true);
+ if(ext!==null){arrow(x-ex,top-dy,x,top);arrow(x,bot,x-ex,bot+dy);arrow(230+dx,bot,230+dx+ex,bot+dy,true)}
+ return img+'<circle cx="230" cy="130" r="4" fill="var(--info)"/><text x="468" y="24" text-anchor="end">'+(ext===null?'Ввод через призму или среду':'Падение '+fmt(ext/deg,5)+'°')+'</text><text x="31" y="261" fill="var(--info)">Дифракция</text><text x="455" y="261" text-anchor="end">Нулевой порядок</text></svg>';
 }
 function raySketch(g){
  const {theta,ext}=g,inside=theta/deg,out=ext===null?'Нет ввода':fmt(ext/deg,5)+'°';
@@ -85,11 +116,12 @@ function showTask(result){
  const {lead,value,geometry:g,pulse,focus}=result;
  let info='';
  if(g)info=g.ext===null?'Через плоскую грань из воздуха такой угол получить нельзя.':g.theta<1e-10?'При нормальном падении свет возвращается по той же оси.':'Отсчёт от нормали к поверхности. В воздухе '+fmt(g.ext/deg,6)+'°, в стекле '+fmt(g.theta/deg,6)+'°.';
+ if(g?.transmission&&g.ext!==null)info='Угол в стекле '+fmt(g.theta/deg,6)+'°. В воздухе падающий луч идёт под +'+fmt(g.ext/deg,6)+'°, дифрагированный под −'+fmt(g.ext/deg,6)+'° от нормали.';
  if(pulse)info=(s.mode===0?'Частота повторения '+fmt(pulse.rate,6)+' Гц':('За импульс на образце '+fmt(pulse.E*1000,6)+' мДж'))+'. В центре пятна '+fmt(pulse.flu/1e4,6)+' Дж/см².';
  if(focus)info='Минимум находится в '+fmt(focus.dist*1000,6)+' мм от тонкой линзы.'+(s.mode===3?' Диаметр там '+fmt(focus.wo*2e6,6)+' мкм.':'');
  if(app==='beam'&&!focus)info='Диаметр равен двум радиусам. На графике верхняя и нижняя границы показывают профиль пучка.';
  by('lead').innerHTML='<div>'+lead+'</div><strong>'+fmt(value[1])+' '+value[2]+'</strong><p>'+info+'</p>';
- by('sketch').innerHTML=g?raySketch(g)+'<p>Штриховая линия показывает нормаль. Плоскости решётки параллельны поверхности.</p>':'';
+ by('sketch').innerHTML=g?.transmission?transmissionSketch(g)+'<p>Плоскости штрихов перпендикулярны поверхности. Пунктиром показан нулевой порядок. Схема без масштаба.</p>':g?raySketch(g)+'<p>Штриховая линия показывает нормаль. Плоскости решётки параллельны поверхности.</p>':'';
  by('chartTitle').textContent=g?(s.mode===0?'Как меняется нужный период с углом':'Как перестраивается решётка при повороте'):(pulse?(s.curve?'Профиль пятна':'Форма импульса'):'Ход пучка');
  if(g&&s.mode!==2)by('angleRange').value=Math.min(89.99,parse(s.theta)*U.angle[s.thetaU]/deg);
 }
@@ -98,7 +130,7 @@ function controls(){
  const saved=by('profiles')?.open;
  by('inputs').replaceChildren();
  for(const f of model.fields(s)){
-  if(f.key==='mode')continue;
+  if(f.key==='mode'||f.key==='kind')continue;
   const advanced=app==='pulse'&&['shape','temporal'].includes(f.key);
   if(advanced&&!panel){
    panel=document.createElement('details');panel.id='profiles';panel.className='wide';
@@ -108,7 +140,7 @@ function controls(){
   addField(f,advanced?panel:by('inputs'));
   if(app==='designer'&&f.key==='theta'){
    const slider=document.createElement('input');slider.type='range';slider.id='angleRange';
-   slider.min='0';slider.max='89.99';slider.step='.01';slider.className='wide';slider.setAttribute('aria-label','Изменить угол');
+   slider.min=s.kind?'.01':'0';slider.max='89.99';slider.step='.01';slider.className='wide';slider.setAttribute('aria-label','Изменить угол');
    slider.oninput=()=>{put('theta',Number(slider.value)*deg);by('theta').value=s.theta.replace('.',',');render()};
    by('inputs').append(slider);
   }
@@ -140,6 +172,10 @@ function restore(){
  if(!raw)try{raw=localStorage.getItem(key)}catch{}
  if(app==='beam'&&!location.hash&&raw==='mode=0&wave=1064&waveU=%D0%BD%D0%BC&m=1&w=1&wU=%D0%BC%D0%BC&z=500&zU=%D0%BC%D0%BC&lens=0')raw='';
  const params=new URLSearchParams(raw||'');
+ if(app==='designer'&&params.get('kind')==='1'){
+  if(!params.has('theta'))s.theta='30';
+  if(!params.has('period'))s.period='1000';
+ }
  if(app==='designer'&&params.has('theta')&&!params.has('side'))s.side=0;
  for(const k of Object.keys(s)){
   if(!params.has(k))continue;
@@ -160,7 +196,7 @@ function build(){
   by('inputs').replaceChildren();
   for(const f of model.fields(s))addField(f,by('inputs'));
  }
- by('hint').textContent=model.hint+(app==='pulse'?' Пучок — '+(s.shape?'равномерный диск':'гауссов')+', импульс — '+(s.temporal?'прямоугольный.':'гауссов.'):'');by('math').textContent=model.math;
+ by('hint').textContent=s.kind?'Угол отсчитывается от нормали к пластине. При переключении с 0° подставляется пример 30°. Укажите n стекла на длине волны считывания.':model.hint+(app==='pulse'?' Пучок — '+(s.shape?'равномерный диск':'гауссов')+', импульс — '+(s.temporal?'прямоугольный.':'гауссов.'):'');by('math').textContent=s.kind?'Первый порядок объёмной пропускающей решётки. Плоскости модуляции перпендикулярны поверхности. Для угла θ внутри стекла λ = 2 n Λ sin θ. Для угла α в воздухе λ = 2 Λ sin α. Углы от нормали. Длина волны в вакууме. При λ ≥ 2 Λ прямой ввод из воздуха невозможен. Дисперсия, селективность, эффективность и наклон штрихов не моделируются.':model.math;
  render();
 }
 function addField(f,parent){

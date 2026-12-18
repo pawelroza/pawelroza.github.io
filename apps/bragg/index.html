@@ -3,28 +3,35 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Запись решётки · Rozanov Lab Tools</title><meta name="robots" content="noindex">
 <link rel="icon" href="/assets/brand/PR_05_cobalt.svg">
-<script src="../theme.js"></script><link rel="stylesheet" href="../lab.css?v=2">
+<script src="../theme.js"></script><link rel="stylesheet" href="../lab.css?v=3">
 </head><body data-app="bragg">
 <header><a class="brand" href="../"><svg aria-hidden="true" width="31" height="34" viewBox="0 0 250 275" fill="currentColor"><path d="M0 0 H160 C210 0 250 35 250 82 C250 129 210 163 160 163 H21 V275 H0 V143 H160 C199 143 229 116 229 82 C229 48 199 20 160 20 H0 Z"/><path d="M135 188 H163 L250 275 H223 Z"/></svg>Rozanov Lab Tools</a>
 <nav><a href="../">← Каталог</a><button id="theme" aria-label="Сменить тему"></button></nav></header>
-<main><div class="intro"><div><div class="caption">06 / Bragg Recording</div><h1>Запись решётки</h1></div>
+<main><div class="intro"><div><div class="caption">06 / Bragg Recording</div><h1 id="kindTitle">Запись решётки</h1></div>
 <div class="actions"><button id="share" class="primary">Скопировать ссылку</button><button id="reset">Сброс</button></div></div>
-<div id="tasks" role="group" aria-label="Схема записи"><button data-method="auto">Автовыбор</button><button data-method="prism">Две призмы</button><button data-method="edge">Через торец</button><button data-method="face">Через две грани</button></div>
+<div id="kinds" role="group" aria-label="Тип решётки"><button id="reflect">Отражательная</button><button id="transmit">Пропускающая</button></div><div id="tasks"  role="group" aria-label="Схема записи"><button data-method="auto">Автовыбор</button><button data-method="prism">Две призмы</button><button data-method="edge">Через торец</button><button data-method="face">Через две грани</button></div>
 <p id="intent">Задайте период решётки и длину волны лазера записи. Если известна только длина волны считывания, <a href="../designer/">сначала найдите период →</a></p>
-<div class="layout"><aside><section id="inputs"><div id="maininput">
+<div class="layout"><aside><section id="inputs"><label hidden>Тип решётки<select id="kind"><option value="r">Отражательная</option><option value="t">Пропускающая</option></select></label><div id="maininput">
 <label>Единицы периода<select id="unit"><option value="um">Период, мкм</option><option value="nm">Период, нм</option><option value="freq">Частота, мм⁻¹</option></select></label>
 <label><span id="labelperiod">Период Λ, мкм</span><input id="period" inputmode="decimal" value="1"></label>
 <div class="shortcuts" id="presets"><button id="one">1 мкм</button><button id="short">177,46 нм</button><button id="uv">110 нм</button></div>
 <label>Лазер записи λ, нм<input id="z" inputmode="decimal" value="325"></label>
 <label hidden>Схема<select id="method"><option value="auto">Авто</option><option value="edge">Торец</option><option value="prism">Призмы</option><option value="face">Две грани</option></select></label>
-</div><div id="extra"></div></section></aside>
+</div><details id="through" hidden><summary>Апертура рабочей грани</summary>
+<label>Ширина грани, мм<input id="width" value="25" inputmode="decimal"></label>
+<label>Глубина пересечения h, мм<input id="depth" value="2" inputmode="decimal"></label>
+<label>Диаметр пучка в воздухе, мм<input id="dia" value="2" inputmode="decimal"></label>
+<p>Пример размеров. Укажите глубину внутри пластины, отсчитанную от рабочей грани.</p></details><div id="extra"></div></section></aside>
 <div><section id="diagram">
 <div class="bar"><div><div class="caption" id="scheme"></div><h2 id="title"></h2></div><div class="actions"><button id="exp2">↓ SVG</button><button id="csv">↓ CSV</button><button onclick="print()">Печать</button></div></div>
 <div id="aim" aria-live="polite"></div><div id="status"></div><div id="fig2"></div><div id="metrics" class="grid"></div><div id="fit"></div><p id="choice"></p></section>
 <section id="setpanel"><h2>Что выставить на столе</h2><div id="setting"></div><p id="report"></p></section>
 <section id="bench"><div class="bar"><h2>Разметка стола</h2><button id="exp1">↓ SVG</button></div><div id="fig1"></div><p id="place"></p></section>
-<div id="layers"></div><details><summary>Доступные схемы</summary><div id="alternatives"></div><p>Автовыбор сначала проверяет призмы, затем торец и противоположные грани. Для торца отдельно проверьте ширину апертуры.</p></details>
-<details><summary>Экспозиция</summary><div id="time"></div><p>Задайте мощности после потерь, диаметр общей равномерно освещённой площадки и дозу в параметрах экспозиции. Приведённые значения служат примером.</p></details><details><summary>Формулы и допущения</summary>
+<div id="layers"></div><details id="alternativesPanel"><summary>Доступные схемы</summary><div id="alternatives"></div><p>Автовыбор сначала проверяет призмы, затем торец и противоположные грани. Для торца отдельно проверьте ширину апертуры.</p></details>
+<details><summary>Экспозиция</summary><div id="time"></div><p>Задайте мощности после потерь, диаметр общей равномерно освещённой площадки и дозу в параметрах экспозиции. Приведённые значения служат примером.</p></details><details id="throughMath" hidden><summary>Формулы и допущения</summary>
+<p>Две плоские когерентные волны одинаковой длины волны входят через одну рабочую поверхность. Углы от нормали равны по модулю и противоположны по знаку. sin α = λзап / (2Λ) в воздухе, sin θ = sin α / n в стекле. Угол между пучками в воздухе равен 2α. Для конечной апертуры требуется Λ &gt; λзап / 2.</p>
+<p>Минимальная ширина входа равна 2h tan θ + D / cos α. Проверьте толщину пластины и перекрытие пучков. Расчёт для симметричного стенда с равными ортогональными плечами. Наклон штрихов, усадка и призменный ввод для пропускающей схемы не учитываются.</p></details>
+<details id="reflectionMath"><summary>Формулы и допущения</summary>
 <p>Λ — период интерференционных плоскостей при записи. Он не равен рабочей длине волны. Для считывания в первом порядке по нормали λ₀ = 2 n(λ₀) Λ после обработки. Изменения периода и показателя стекла при проявлении здесь не рассчитываются.</p>
 <p>Оба записывающих пучка имеют одну длину волны λ в вакууме. Модель предполагает согласованные поляризации и когерентность. sin θ = λ/(2 n Λ), где θ — угол каждого пучка в стекле к плоскостям решётки. Период ограничен снизу значением λ/(2 n). Воздух принят с n = 1.</p>
 <p><b>Торец.</b> Два пучка проходят через одну плоскую полированную грань, перпендикулярную рабочим граням. Из непрерывности тангенциальных составляющих волновых векторов sin α = n sin θ = λ/(2 Λ). Разность векторов направлена по нормали к рабочим граням. Считывать на отражение нужно через рабочую грань. Ввод тех же пучков через большую лицевую поверхность даст другую ориентацию решётки.</p>
@@ -37,4 +44,4 @@
 </details></div></div></main>
 <footer><span>Павел Розанов</span><span>Лазерная физика и фотоника</span></footer>
 
-<script src="record.js?v=2"></script><script src="bridge.js?v=2"></script></body></html>
+<script src="record.js?v=3"></script><script src="bridge.js?v=3"></script></body></html>
