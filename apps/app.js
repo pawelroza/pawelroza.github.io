@@ -427,14 +427,15 @@ function chart({x,y,a,b,fn,marks,sym}){
  }
  for(const g of groups)svg+=label(Math.min(right-40,Math.max(left+12,g.x)),47,g.name,'middle',blue);
  svgText=svg.replaceAll(ink,'#505363').replaceAll(gray,'#dddfe6').replaceAll(blue,'#263fc4').replaceAll('var(--sheet)','#ffffff')+'</svg>';
- by('chart').innerHTML=svg+'<circle id="cursor" r="5" visibility="hidden" fill="var(--hot)"/></svg>';
+ by('chart').innerHTML=svg+'<circle id="cursor" data-probe="" r="5" visibility="hidden" fill="var(--hot)"/></svg>';
  const root=by('chart').firstChild;
  by('probe').textContent='Коснитесь графика для отсчёта';
  function probe(ev){
-  const r=root.getBoundingClientRect(),t=Math.max(0,Math.min(1,((ev.clientX-r.left)*W/r.width-left)/(right-left)));
+  const r=this.getBoundingClientRect(),t=Math.max(0,Math.min(1,((ev.clientX-r.left)*W/r.width-left)/(right-left)));
   const v=a+t*(b-a),u=fn(v);
-  by('cursor').setAttribute('cx',X(v));by('cursor').setAttribute('cy',Y(u));by('cursor').setAttribute('visibility','visible');
-  by('probe').textContent=fmt(v,6)+' '+x.split(', ')[1]+' → '+fmt(u,6)+' '+y.split(', ').slice(1).join(', ');
+  const cursor=this.querySelector('[data-probe]');
+  cursor.setAttribute('cx',X(v));cursor.setAttribute('cy',Y(u));cursor.setAttribute('visibility','visible');
+  (this.closest('dialog')?.querySelector('output')||by('probe')).textContent=fmt(v,6)+' '+x.split(', ')[1]+' → '+fmt(u,6)+' '+y.split(', ').slice(1).join(', ');
  }
  root.onpointermove=root.onpointerdown=probe;
  return data;
@@ -450,6 +451,13 @@ by('share').onclick=async()=>{
 };
 by('reset').onclick=()=>{history.replaceState(null,'',location.pathname);s=defaults();build()};
 addEventListener('hashchange',restore);
-let narrow=innerWidth<780;
-addEventListener('resize',()=>{if(narrow!==(innerWidth<780)){narrow=!narrow;render()}});
+// The plot also changes size on rotation within the single-column layout.
+let narrow;
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(([entry])=>{
+ const w=entry.contentRect.width;
+ if (!w) return;
+ const changed=narrow!==undefined && narrow!==(w<510);
+ narrow=w<510;
+ if(changed)requestAnimationFrame(render);
+}).observe(by('chart'));
 restore();
