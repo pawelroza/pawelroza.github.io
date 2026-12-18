@@ -15,8 +15,8 @@ const tasks={
  beam:[
   ['Размер на расстоянии','Задайте радиус в самом узком месте пучка и расстояние от него до экрана. Узнайте диаметр пятна на экране.'],
   ['По расходимости','Введите половину полного угла расходимости. Получите размер перетяжки и диаметр на экране.'],
-  ['Пятно после линзы','Измерьте диаметр коллимированного пучка перед линзой. Узнайте, на каком расстоянии поставить образец и какого размера будет пятно.'],
-  ['Подобрать линзу','Задайте диаметр коллимированного пучка и нужный диаметр пятна. Расчёт подберёт фокусное расстояние собирающей линзы.']
+  ['Пятно после линзы','Измерьте диаметр пучка перед линзой. Узнайте, на каком расстоянии поставить образец и какого размера будет пятно.'],
+  ['Подобрать линзу','Задайте диаметр пучка на линзе и нужный диаметр пятна. Расчёт подберёт фокусное расстояние собирающей линзы.']
  ],
  designer:[
   ['Найти период Λ','Какой период записать, чтобы решётка отражала нужную длину волны? Задайте длину волны считывания и угол падения.'],
@@ -26,7 +26,9 @@ const tasks={
 }[app];
 let lastResult;
 function put(k,v){
- if(Number.isFinite(v))s[k]=String(Number((v/(U[model.fields(s).find(f=>f.key===k)?.unit]?.[s[k+'U']]||1)).toPrecision(14)));
+ const unit=model.fields(s).find(f=>f.key===k)?.unit;
+ const factor=U[unit]?.[s[k+'U']]||1;
+ if(Number.isFinite(v))s[k]=String(Number((v/factor).toPrecision(14)));
 }
 function changeTask(i){
  const previous=s.mode,g=lastResult?.geometry,a=lastResult?.pulse,focus=lastResult?.focus;
@@ -43,6 +45,11 @@ function changeTask(i){
   if(i===1||i===3)put('energy',a.source);
   if(i>=2)put('flu',a.flu);
   if(previous===3)put('d',a.d);
+ }
+ if(app==='beam' && previous<2 && i<2 && lastResult){
+  const waist=lastResult.stats[2][1]/1000;
+  if(i===0)put('w',waist);
+  else put('div',parse(s.m)*parse(s.wave)*U.wave[s.waveU]/(pi*waist));
  }
  if(focus){
   if(i===3)put('target',2*focus.wo);
@@ -123,6 +130,28 @@ function showTask(result){
  by('lead').innerHTML='<div>'+lead+'</div><strong>'+fmt(value[1])+' '+value[2]+'</strong><p>'+info+'</p>';
  by('sketch').innerHTML=g?.transmission?transmissionSketch(g)+'<p>Плоскости штрихов перпендикулярны поверхности. Пунктиром показан нулевой порядок. Схема без масштаба.</p>':g?raySketch(g)+'<p>Штриховая линия показывает нормаль. Плоскости решётки параллельны поверхности.</p>':'';
  by('chartTitle').textContent=g?(s.mode===0?'Как меняется нужный период с углом':'Как перестраивается решётка при повороте'):(pulse?(s.curve?'Профиль пятна':'Форма импульса'):'Ход пучка');
+ if(g){
+  const layer=result.layer;
+  const panel=by('layerOutput');
+  panel.hidden=!layer;
+  if(layer){
+   const weak=s.response===1;
+   let text='<h3>'+(weak?'Отклик слабой решётки':'Дифракция в слое')+'</h3>';
+   text+='<div class="layer-stats">'+layer.stats.map(([name,v,u])=>'<div class="stat">'+name+'<strong>'+fmt(v)+' <small>'+u+'</small></strong></div>').join('')+'</div>';
+   if(layer.plot){
+    const pm=g.wave*1e12;
+    text+='<p>На половине высоты · '+fmt((pm+layer.lowPm)/1000,11)+' – '+fmt((pm+layer.highPm)/1000,11)+' нм.</p>';
+    if(layer.angles){
+     const angle=x=>layer.accessible?Math.asin(g.n*Math.sin(x)):x;
+     text+='<p>Границы '+(layer.accessible?'в воздухе':'в стекле')+' · '+fmt(angle(layer.lower)/deg,9)+'° … '+fmt(angle(layer.upper)/deg,9)+'°.</p>';
+    }
+    text+='<p>'+(weak?'График нормирован на значение при Брэгге.':'Эффективность внутри слоя, без потерь на гранях.')+' FWHM — полная ширина на половине высоты.</p>';
+    by('chartTitle').textContent=layer.angularScan?'Угловой отклик при фиксированной λ':'Спектральный отклик при фиксированном угле';
+   }
+   if(layer.message)text+='<p class="'+(layer.message.startsWith('Угловая полоса')?'':'caution')+'">'+layer.message+'</p>';
+   panel.innerHTML=text;
+  }
+ }
  if(g&&s.mode!==2)by('angleRange').value=Math.min(89.99,parse(s.theta)*U.angle[s.thetaU]/deg);
 }
 function controls(){
@@ -131,13 +160,23 @@ function controls(){
  by('inputs').replaceChildren();
  for(const f of model.fields(s)){
   if(f.key==='mode'||f.key==='kind')continue;
-  const advanced=app==='pulse'&&['shape','temporal'].includes(f.key);
+  const advanced=app==='pulse'&&['shape','ellipse','aspect','temporal'].includes(f.key);
   if(advanced&&!panel){
    panel=document.createElement('details');panel.id='profiles';panel.className='wide';
    const head=document.createElement('summary');head.textContent='Профили пучка и импульса';panel.append(head);panel.open=!!saved;
    by('inputs').append(panel);
   }
   addField(f,advanced?panel:by('inputs'));
+  if(f.key==='response'){
+   const info=document.createElement('p');
+   info.className='field-note wide';
+   info.textContent=[
+    'Для полосы считывания выберите модель с толщиной. Положение Брэгга от толщины не зависит.',
+    'Если Δn неизвестна, можно оценить полосу в пределе слабой связи. Укажите толщину записанной области.',
+    'Параметры даны для примера. Введите 100 для Δn = 0,0001. Толщина относится только к записанному слою.'
+   ][s.response];
+   by('inputs').append(info);
+  }
   if(app==='designer'&&f.key==='theta'){
    const slider=document.createElement('input');slider.type='range';slider.id='angleRange';
    slider.min=s.kind?'.01':'0';slider.max='89.99';slider.step='.01';slider.className='wide';slider.setAttribute('aria-label','Изменить угол');
@@ -157,7 +196,7 @@ function controls(){
 function defaults(){
  const init={mode:0,lens:0};
  for(const mode of (tasks?.length===4?[0,1,2,3]:[0,1,2])){
-  for(const f of model.fields({mode,lens:1}).filter(Boolean)){
+  for(const f of model.fields({mode,lens:1,response:2,change:1,ellipse:1,contrast:1,front:1,solid:1}).filter(Boolean)){
    if(f.type==='menu')init[f.key]=0;
    else {init[f.key]=String(f.start);init[f.key+'U']=baseUnit(f)}
   }
@@ -177,6 +216,7 @@ function restore(){
   if(!params.has('period'))s.period='1000';
  }
  if(app==='designer'&&params.has('theta')&&!params.has('side'))s.side=0;
+ // Restore selector dependencies before their numeric inputs.
  for(const k of Object.keys(s)){
   if(!params.has(k))continue;
   const val=params.get(k);
@@ -196,7 +236,11 @@ function build(){
   by('inputs').replaceChildren();
   for(const f of model.fields(s))addField(f,by('inputs'));
  }
- by('hint').textContent=s.kind?'Угол отсчитывается от нормали к пластине. При переключении с 0° подставляется пример 30°. Укажите n стекла на длине волны считывания.':model.hint+(app==='pulse'?' Пучок — '+(s.shape?'равномерный диск':'гауссов')+', импульс — '+(s.temporal?'прямоугольный.':'гауссов.'):'');by('math').textContent=s.kind?'Первый порядок объёмной пропускающей решётки. Плоскости модуляции перпендикулярны поверхности. Для угла θ внутри стекла λ = 2 n Λ sin θ. Для угла α в воздухе λ = 2 Λ sin α. Углы от нормали. Длина волны в вакууме. При λ ≥ 2 Λ прямой ввод из воздуха невозможен. Дисперсия, селективность, эффективность и наклон штрихов не моделируются.':model.math;
+ by('hint').textContent=s.kind?'Угол отсчитывается от нормали к пластине. При переключении с 0° подставляется пример 30°. Укажите n стекла на длине волны считывания.':model.hint+(app==='pulse'?' Пучок — '+(s.shape?'равномерный диск':'гауссов')+', импульс — '+(s.temporal?'прямоугольный.':'гауссов.'):'');
+ if(app==='beam' && s.mode>=2 && s.front)by('hint').textContent+=' Для расходящегося фронта R > 0, для сходящегося R < 0.';
+ if(app==='resonator' && s.solid)by('hint').textContent+=' n и nᵍ даны для примера. Подставьте значения для вашего кристалла при рабочей длине волны.';
+ if(app==='beat' && s.contrast)by('hint').textContent+=' Согласование учитывает когерентность, перекрытие мод и поляризации. 100 % — идеальный случай.';
+ by('math').innerHTML='<div id="working"></div>'+methods.theory(app,s);
  render();
 }
 function addField(f,parent){
@@ -207,6 +251,20 @@ function addField(f,parent){
    const el=document.createElement('select');el.id=k;
    f.options.forEach((v,i)=>el.append(option(v,i,s[k]===i)));
    el.onchange=()=>{s[k]=Number(el.value);
+    if(k==='mode'&&lastResult&&app==='resonator'){
+     if(s.mode)put('fsr',lastResult.stats[2][1]*1e6);
+     else put('L',lastResult.stats[3][1]*1e-3);
+    }
+    if(k==='mode'&&lastResult&&app==='beat'){
+     if(s.mode)put('freq',lastResult.stats[0][1]*1e12);
+     else {
+      const first=parse(s.l1)*U.wave[s.l1U];
+      const second=parse(s.l2)*U.wave[s.l2U];
+      const difference=lastResult.stats[0][1]*1e12;
+      const frequency=C/first;
+      put('l2',C/(second>first&&difference<frequency?frequency-difference:frequency+difference));
+     }
+    }
     if(k==='side'&&lastResult?.geometry){
      const g=lastResult.geometry;
      if(s.side&&g.ext===null){s.side=0;el.value=0;by('hint').textContent='Такой внутренний угол недоступен из воздуха. Уменьшите угол в стекле.';return}
@@ -244,9 +302,43 @@ function state(){
  }
  return result.toString();
 }
+function workingValues(args,result){
+ const g=result.geometry,layer=result.layer;
+ let lines=[];
+ if(g){
+  const angle=fmt(g.theta/deg,8)+'°';
+  const trig=g.transmission?'sin':'cos';
+  lines.push('λБ ≈ 2 × '+fmt(g.n)+' × '+fmt(g.period*1e9,9)+' нм × '+trig+'('+angle+') ≈ '+fmt(g.wave*1e9,9)+' нм');
+  if(g.ext!==null)lines.push('αБ = arcsin('+fmt(g.n)+' × sin '+angle+') ≈ '+fmt(g.ext/deg,8)+'°');
+  if(layer && args.response===2 && Number.isFinite(layer.nu))lines.push('Δn = '+fmt(args.modulation/1e6)+'  ·  ν ≈ '+fmt(layer.nu));
+  if(layer?.plot)lines.push('|ξ| на половине высоты ≈ '+fmt(layer.half));
+  if(args.change)lines.push('Λзап ≈ '+fmt(g.period*1e9)+' / '+fmt(1+args.strain/100)+' ≈ '+fmt(result.recordPeriod*1e9)+' нм');
+ }else if(result.pulse){
+  const {source,E}=result.pulse;
+  lines=['E ≈ '+fmt(source*1000)+' мДж × '+fmt(args.trans/100)+' ≈ '+fmt(E*1000)+' мДж',
+    'S ≈ '+fmt(result.stats[5][1])+' мм²',
+    'F₀ ≈ '+(args.shape?1:2)+' × '+fmt(E)+' Дж / '+fmt(result.stats[5][1]/100)+' см² ≈ '+fmt(result.stats[3][1])+' Дж/см²'];
+ }else if(app==='beam'){
+  lines=['M²λ ≈ '+fmt(args.m)+' × '+fmt(args.wave*1e9)+' нм ≈ '+fmt(args.m*args.wave*1e9)+' нм'];
+  if(result.focus){
+   const f=result.focus.f;
+   lines.push('1/f − 1/R ≈ '+fmt(1/f-(args.curvature?1/args.curvature:0))+' м⁻¹',
+     'Dмин ≈ 2 × '+fmt(result.focus.wo*1e6)+' мкм ≈ '+fmt(result.focus.wo*2e6)+' мкм');
+  }else lines.push('D(z) ≈ 2 × '+fmt(result.stats[0][1])+' мм ≈ '+fmt(result.value[1])+' мм');
+ }else if(app==='beat'){
+  lines=['ν₁ ≈ '+fmt(C/args.l1/1e12,10)+' ТГц'];
+  if(!args.mode)lines.push('ν₂ ≈ '+fmt(C/args.l2/1e12,10)+' ТГц');
+  lines.push('T ≈ 1 / ('+fmt(result.stats[0][1])+' ТГц) ≈ '+fmt(result.stats[1][1])+' пс');
+ }else if(app==='resonator'){
+  const groupLength=result.stats[3][1]/1000+((args.group||1)-1)*(args.slab||0);
+  lines=['Δν ≈ 299 792 458 / (2 × '+fmt(groupLength)+' м) ≈ '+fmt(result.stats[2][1])+' МГц',
+    '|H| ≈ '+fmt(Math.abs(result.stats[1][1]),11)+' · '+result.stats[0][1]];
+ }
+ return '<div class="working">'+methods.card('Подстановка для текущих данных',lines.join('<br>'),'Промежуточные значения округлены только для показа.')+'</div>';
+}
 function render(){
  by('share').textContent='Скопировать ссылку';
- by('share').disabled=true;by('answer').hidden=true;by('error').hidden=true;
+ by('working').innerHTML='';by('share').disabled=true;by('answer').hidden=true;by('error').hidden=true;
  try{
   const args={},rows=[['Параметр','Значение','Единица']];
   for(const f of model.fields(s)){
@@ -259,10 +351,17 @@ function render(){
    if(f.type==='positive')check(val>0,'«'+f.label+'» должно быть больше нуля.');
    if(f.type==='zero')check(val>=0,'«'+f.label+'» не может быть отрицательным.');
    if(f.type==='index')check(val>=1,'«'+f.label+'» должно быть не меньше единицы.');
-   if(f.type==='signed')check(val!==0,'Укажите ненулевой фокус или отключите линзу.');
+   if(f.type==='signed')check(val!==0,'Введите ненулевое значение в поле «'+f.label+'».');
    args[k]=val;rows.push([f.label,x,u||'']);
   }
   const result=model.solve(args),{stats,plot,note,links=[]}=result;
+  const layer=result.layer;
+  const responseRows=layer?[[],['Отклик слоя'],...layer.stats,...(layer.message?[[layer.message]]:[])]:[];
+  if(layer?.plot){
+   responseRows.push(['Длина волны слева',result.geometry.wave*1e9+layer.lowPm/1000,'нм'],
+                     ['Длина волны справа',result.geometry.wave*1e9+layer.highPm/1000,'нм']);
+   if(layer.angles)responseRows.push(['Левая граница в стекле',layer.lower/deg,'°'],['Правая граница в стекле',layer.upper/deg,'°']);
+  }
   check(stats.every(([,v])=>typeof v==='string'||Number.isFinite(v)),'Слишком большой диапазон значений.');
   if(tasks){
    showTask(result);
@@ -275,9 +374,10 @@ function render(){
   for(const [text,href] of links){
    const el=document.createElement('a');el.className='link';el.textContent=text;el.href=href;by('next').append(el);
   }
+  lastResult=result;
   by('answer').hidden=false;
-  exportData=[...rows,[],['Результат','Значение','Единица'],...stats,[],[plot.x,plot.y],...chart(plot)];
-  by('share').disabled=false;
+  exportData=[...rows,[],['Результат','Значение','Единица'],...stats,...responseRows,[],[plot.x,plot.y],...chart(plot)];
+  by('working').innerHTML=workingValues(args,result);by('share').disabled=false;
   if(location.hash)try{history.replaceState(null,'','#'+state())}catch{}
   try{localStorage.setItem(key,state())}catch{}
  }catch(e){
@@ -314,11 +414,15 @@ function chart({x,y,a,b,fn,marks,sym}){
  const upper=path(data),lower=sym?path(data.map(([v,u])=>[v,-u])):'';
  svg+='<polygon points="'+upper+' '+(sym?lower.split(' ').reverse().join(' '):right+','+Y(0)+' '+left+','+Y(0))+'" fill="'+blue+'" opacity=".10"/>';
  for(const d of [upper,lower].filter(Boolean))svg+='<polyline fill="none" stroke="'+blue+'" stroke-width="2.4" points="'+d+'"/>';
+ if(app==='designer' && lastResult?.layer?.plot){
+  const half=50*lastResult.layer.peak;
+  svg+=line(left,Y(half),right,Y(half),ink,'4 4');
+ }
  if(sym||low<0)svg+=line(left,Y(0),right,Y(0),ink,'5 5');
  const groups=[];
  for(const [v,name] of marks){
   svg+=line(X(v),top-4,X(v),bottom,blue,'4 4')+'<circle cx="'+X(v)+'" cy="'+Y(fn(v))+'" r="4" fill="'+blue+'"/>';
-  const last=groups.find(g=>Math.abs(g.x-X(v))<55);
+  const last=groups.find(g=>Math.abs(g.x-X(v))<(small?37:55));
   if(last)last.name+=' / '+name;else groups.push({x:X(v),name});
  }
  for(const g of groups)svg+=label(Math.min(right-40,Math.max(left+12,g.x)),47,g.name,'middle',blue);

@@ -2,10 +2,12 @@ const $=id=>document.getElementById(id),groups=[
 ['Стекло и стенд',['glass','n стекла при записи',''],['L','Плечо L, см',22],['a','Коэффициент a',1.4835694],['b','b, нм²',4341.674]],
 ['Апертура торца',['T','Ширина T, мм',6],['h','Глубина h, мм',10],['beam','Пучок D, мм',2]],
 ['Призмы и иммерсия',['l','n левой призмы',1.4438],['r','n правой призмы',1.4467],['A','A слева, °',45],['B','A справа, °',45],['c','n жидкости при λ',''],['gap','Толщина слоя, мкм','']],
-['Экспозиция',['p','P слева, мкВт',20],['u','P справа, мкВт',20],['D','Пятно дозы, мм',20],['F','Доза, мДж/см²',10]]]
+['Экспозиция',['p','P слева, мкВт',20],['u','P справа, мкВт',20],['D','Пятно дозы, мм',20],['F','Средняя доза, мДж/см²',10],['contrast','Согласование, %',100]]]
 const hints=['При пустом n используем дисперсию из исходного расчёта. Оба плеча стола одинаковы.','Пример размеров. T — чистая ширина между рабочими гранями. h — от торца до центра записи. D измеряется в воздухе поперёк пучка.','A — острый угол между входной и контактной гранями. Для бензилового спирта n²⁰ᴰ ≈ 1,539 при 589 нм. На 325 нм введите отдельное значение. Пустое поле n жидкости оставляет проверку жидкости открытой. Толщина указана для одного слоя с каждой стороны.','Замените примеры измерениями.']
 const fields=[['mirror','Длина зеркала',100],['diameter','Диаметр пучка',30],['wide','Ширина образца',10],['level','Глубина',0],['width','Ширина',25],['depth','Глубина',2],['dia','Диаметр',2],['period','',1],['z','',325],...groups.flatMap(g=>g.slice(1))];
 $('extra').innerHTML=groups.map(([name,...rows],i)=>'<details id="group'+i+'" '+(i===2&&window.innerWidth>780?'open':'')+'><summary>'+name+'</summary>'+rows.map(([k,label,v])=>'<label>'+label+'<input autocomplete="off" inputmode="decimal" id="'+k+'" value="'+v+'"></label>').join('')+(i===2?'<label>Контакт<select id="medium"><option value="ba">Бензиловый спирт</option><option value="other">Другая жидкость</option><option value="air">Воздух</option><option value="direct">Без прослойки</option></select></label>':'')+'<small>'+hints[i]+'</small></details>').join('')
+$('group3').insertAdjacentHTML('afterbegin','<label>Входные данные<select id="doseMode"><option value="power">Мощности и диаметр</option><option value="density">Облучённости на образце</option></select></label>');
+$('group3').prepend($('group3').querySelector('summary'));
 const {PI,sin,cos,tan,asin,sqrt,abs,min,max}=Math,R=PI/180,as=x=>asin(x)/R,fmt=(v,n=3)=>v.toFixed(n).replace('.',','),ang=x=>fmt(x)+'°',cards=a=>a.map(([name,v])=>'<span>'+name+'<b>'+v+'</b></span>').join('');
 const f=x=>fmt(abs(x)<.00005?0:x,4)+'°',valid=x=>Number.isFinite(x)&&x>0;
 const names={edge:'Один полированный торец',face:'Противоположные грани',prism:'Две контактные призмы'};
@@ -17,7 +19,8 @@ let m=glass===null?a+b/z**2:glass;
 if(!Number.isFinite(m)||m<=1)throw 'Уточните показатель стекла или коэффициенты дисперсии.';
 let P=unit==='um'?period*1000:unit==='freq'?1e6/period:period,u=z/(2*P),s=u/m;
 if(!(s>0&&s<=1+1e-14))throw 'Период недостижим в этом стекле. При λ = '+fmt(z,2)+' нм минимальный период равен '+fmt(z/(2*m),6)+' нм.';
-let theta=as(min(1,s)),q=sqrt(max(0,m*m-u*u)),alpha=u<1?as(u):null;
+if(s>1-1e-14)s=1;
+let theta=as(s),q=s===1?0:sqrt(max(0,(m-u)*(m+u))),alpha=u<1?as(u):null;
 if(medium==='air') c=1;
 if(medium==='direct') c=null;
 let missing=c===null&&medium!=='direct',pass=medium==='direct'||(!missing&&valid(c)&&c>=1&&c>q);
@@ -42,6 +45,13 @@ if(!missing&&!pass)throw 'Проверьте контактный слой. Тр
 options.prism={left,right,msg:missing?'Углы рассчитаны при условии n жидкости > '+fmt(q,6)+'. Введите n при записи для проверки.':'Геометрия допускает ввод через заданные границы.'}
 }catch(e){options.prism={reason:String(e)}}
 let preferred=['prism','edge','face'].find(k=>!options[k].reason);
+if(method==='auto'&&preferred==='prism'&&missing){
+ preferred=['edge','face'].find(k=>!options[k].reason)||preferred;
+}
+if(method==='auto'&&preferred==='edge'&&!options.face.reason&&[h,T,beam].every(valid)){
+ const width=2*h*tan(theta*R)+beam/cos(alpha*R);
+ if(width>T+1e-10)preferred='face';
+}
 let key=method==='auto'?preferred:method;
 let base={layer,options,preferred,key,z,P,theta,m,q,L,u};
 if(!key||options[key].reason)return {...base,blocked:true};
@@ -162,7 +172,7 @@ else{let h=n*sin((as(q/n)-A)*R),g=abs(h)>=1?NaN:90-A-as(h);reason=abs(h)>=1?'Н�
 return row(name,valid(n)?fr(n):'—',reason)};
 let lim=q>1&&valid(input.A)&&input.A<90&&valid(input.B)&&input.B<90?[input.A,input.B].map(A=>Math.hypot(q,(q-1)/tan(A*R))):null;
 let note=lim?'Для положительного угла γ в этой разводке требуется n левой призмы > '+fr(lim[0])+' и правой > '+fr(lim[1])+'. Это нижняя граница. Калькулятор отдельно проверяет ввод через наклонные грани.':'';
-return '<details '+(key==='prism'||blocked?'open':'')+'><summary>Призмы и иммерсия при '+fmt(z,2)+' нм</summary><p>'+(key!=='prism'&&!blocked?'Проверка альтернативы с призмами. В показанной схеме иммерсия не нужна. ':'')+'Для параллельных поверхностей необходимо n > q = '+fr(q)+' во всех промежуточных средах.</p><table><thead><tr><th>Среда</th><th>n при записи</th><th>Проверка</th></tr></thead><tbody>'+arm('Левая призма',input.l,input.A)+row(l.label,l.medium==='direct'?'—':valid(l.c)?fr(l.c):'—',l.medium==='direct'?'Нет слоя':l.missing?'Уточните n':l.pass?'Проходит':'Нет ввода')+arm('Правая призма',input.r,input.B)+'</tbody></table><p>'+note+'</p>'+(l.angle===null?'':'<p>Требуемый угол в прослойке к нормали '+f(l.angle)+'. '+(l.shift===null?'Введите толщину слоя для расчёта смещения.':'За один слой луч смещается вдоль грани на '+fmt(l.shift,3)+' мкм.')+'</p>')+(l.medium==='ba'?'<p>Справочное n²⁰ᴰ = 1,539 соответствует линии D натрия. В качестве n на длине волны записи это число автоматически не используется.</p>':'')+'</details>'
+return '<details '+(key==='prism'||blocked?'open':'')+'><summary>Призмы и иммерсия при '+fmt(z,2)+' нм</summary><p>'+(key!=='prism'&&!blocked?'Проверка альтернативы с призмами. В показанной схеме иммерсия не нужна. ':'')+'Для параллельных поверхностей необходимо n > q = '+fr(q)+' во всех промежуточных средах.</p><table><thead><tr><th>Среда</th><th>n при записи</th><th>Проверка</th></tr></thead><tbody>'+arm('Левая призма',input.l,input.A)+row(l.label,l.medium==='direct'?'—':valid(l.c)?fr(l.c):'—',l.medium==='direct'?'Нет слоя':l.missing?'Уточните n':l.pass?'Проходит':'Нет ввода')+arm('Правая призма',input.r,input.B)+'</tbody></table><p>'+note+'</p>'+(l.angle===null?'':'<p>Требуемый угол в прослойке к нормали '+f(l.angle)+'. '+(l.shift===null?'Введите толщину слоя для расчёта смещения.':'За один слой луч смещается вдоль грани на '+fmt(l.shift,3)+' мкм.')+'</p>')+(l.medium==='ba'?'<p>Справочное n²⁰ᴰ = 1,539 соответствует линии D натрия. При записи задайте n для своей длины волны.</p>':'')+'</details>'
 }
 function result(v,input){
 $('layers').innerHTML=layerSummary(v,input);
@@ -179,6 +189,8 @@ $('fig2').innerHTML=edge?edgePlot(v):prism?block(v):facePlot(v);$('exp2').disabl
 $('metrics').innerHTML=cards([[edge?'От нормали торца':'К плоскости в стекле',f(edge?alpha:theta)],['Между лучами в воздухе',f(beta)],['Между лучами в стекле',f(2*theta)],['Частота',fmt(1e6/P,2)+' мм⁻¹']]);
 $('status').innerHTML='<div class="note">'+(edge?'Оба пучка входят в один полированный торец. Рабочие грани показаны тёмными горизонтальными линиями. Через них решётку считывают на отражение. K направлен поперёк пластины.':prism?'Каждая призма контактирует со своей рабочей гранью стекла. Проверяйте n при длине волны записи.':'Каждый пучок входит из воздуха через свою рабочую грань. Угол к её нормали равен '+f(90-alpha)+'.')+'</div>';
 $('choice').textContent=(edge?'Узел на рисунке повёрнут относительно плана стола. C — центр записи. Показаны оси пучков. Размеры и шаг штриховки условны. ':'Рисунок показывает центральные лучи. ')+(!prism&&options.prism.reason?'Для схемы с призмами есть ограничение. '+options.prism.reason:'');
+if(prism&&v.layer.medium!=='direct'&&v.layer.gap!==null&&!(v.layer.gap>=0&&Number.isFinite(v.layer.gap)))
+ $('status').innerHTML+='<div class="error">Толщина прослойки должна быть неотрицательной. Смещение не рассчитано.</div>';
 if(prism&&v.layer.missing)$('status').innerHTML+='<div class="error">Углы условные. Для жидкости требуется n > '+fmt(q,6)+' при '+fmt(z,2)+' нм. Уточните n жидкости и её пропускание.</div>';
 if(edge){
 if(!fit)$('fit').innerHTML='<div class="error">Углы определены. Для проверки апертуры введите T, h и D больше нуля.</div>';
@@ -215,7 +227,10 @@ function lloydGeometry(input,unit){
  if(![mirror,wide,diameter].every(valid)||!Number.isFinite(level)||level<0)throw 'Длина зеркала, ширина образца и диаметр пучка должны быть положительными. Для поверхности введите глубину 0.';
  const alpha=as(s),theta=as(s/m),slope=tan(alpha*R),c=cos(alpha*R);
  const byMirror=mirror*slope,byBeam=diameter/(2*c),surface=min(wide,byMirror,byBeam);
- const offset=level*tan(theta*R),overlap=max(0,surface-2*offset);
+ // The mirror clips only the reflected wave. Propagate both intervals separately.
+ const offset=level*tan(theta*R);
+ const direct=min(wide,byBeam);
+ const overlap=max(0,min(surface,direct-2*offset));
  const neededM=wide/slope,neededD=2*wide*c;
  if(![P,alpha,theta,byMirror,byBeam,offset,neededM,neededD].every(Number.isFinite))throw 'Проверьте порядок величин и единицы измерения.';
  return {z,P,m,mirror,wide,diameter,level,alpha,theta,byMirror,byBeam,surface,offset,overlap,neededM,neededD};
@@ -300,7 +315,7 @@ function recordLloyd(input){
  const limits=[];
  if(byMirror<wide-1e-10)limits.push('увеличьте длину зеркала до '+fmt(neededM,3)+' мм или больше');
  if(byBeam<wide-1e-10)limits.push('расширьте пучок минимум до '+fmt(neededD,3)+' мм');
- $('fit').innerHTML='<div class="'+(limits.length?'error':'ok')+'">На поверхности перекрывается '+fmt(surface,3)+' из '+fmt(wide,3)+' мм. '+(limits.length?'Для полной ширины '+limits.join(' и ')+'.':'По геометрии пучки покрывают всю ширину.')+'</div>'+(overlap>0?'<p>На глубине '+fmt(level,3)+' мм область перекрытия лежит от '+fmt(offset,3)+' до '+fmt(surface-offset,3)+' мм от стыка.</p>':'<div class="error">На этой глубине общей освещённой полосы уже нет. Уменьшите h или увеличьте перекрытие на входе.</div>');
+ $('fit').innerHTML='<div class="'+(limits.length?'error':'ok')+'">На поверхности перекрывается '+fmt(surface,3)+' из '+fmt(wide,3)+' мм. '+(limits.length?'Для полной ширины '+limits.join(' и ')+'.':'По геометрии пучки покрывают всю ширину.')+'</div>'+(overlap>0?'<p>На глубине '+fmt(level,3)+' мм область перекрытия лежит от '+fmt(offset,3)+' до '+fmt(offset+overlap,3)+' мм от стыка.</p>':'<div class="error">На этой глубине общей освещённой полосы уже нет. Уменьшите h или увеличьте перекрытие на входе.</div>');
  $('choice').textContent='Пучок показан двумя лучами. Для максимального контраста ориентируйте линейную поляризацию перпендикулярно плоскости рисунка (s).';
  $('setpanel').hidden=false;
  const rows=[['В воздухе от нормали образца','+'+f(alpha),'−'+f(alpha)],['В стекле от нормали образца','+'+f(theta),'−'+f(theta)],['Падение от нормали зеркала','—',f(90-alpha)]];
@@ -325,8 +340,11 @@ function setRecordingKind(){
  $('twoPaths').setAttribute('aria-pressed',String(!ll));
  $('benchTitle').textContent=ll?'Ширина области записи':'Разметка стола';
  document.body.classList.toggle('lloyd',ll);
- $('p').parentNode.firstChild.textContent=ll?'Прямой луч, мкВт':'P слева, мкВт';
- $('u').parentNode.firstChild.textContent=ll?'После зеркала, мкВт':'P справа, мкВт';
+ const density=$('doseMode').value==='density';
+ const unit=density?', мкВт/см²':', мкВт';
+ $('p').parentNode.firstChild.textContent=(ll?'Прямой луч':density?'I слева':'P слева')+unit;
+ $('u').parentNode.firstChild.textContent=(ll?'После зеркала':density?'I справа':'P справа')+unit;
+ $('D').parentNode.hidden=density;
  $('group0').querySelector('summary').textContent=ll?'Показатель стекла':'Стекло и стенд';
  $('kindTitle').textContent=t?'Запись пропускающей решётки':'Запись решётки';
  $('reflect').setAttribute('aria-pressed',String(!t));
@@ -372,20 +390,50 @@ setRecordingKind();
 $('aim').innerHTML='';
 for(const btn of document.querySelectorAll('#tasks button'))btn.setAttribute('aria-pressed',String(btn.dataset.method===$('method').value));
 
-let input=Object.fromEntries(fields.map(([k])=>{let v=$(k).value.trim().replace(',','.');return[k,v===''?(k==='c'||k==='gap'||k==='glass'?null:NaN):Number(v)]}));
+const input=Object.fromEntries(fields.map(([k])=>{
+ const text=$(k).value.trim().replace(',','.');
+ if(!text&&['c','gap','glass'].includes(k))return [k,null];
+ const value=Number(text);
+ const numeric=/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text);
+ return [k,numeric&&(value===0||abs(value)>=1e-12&&abs(value)<=1e12)?value:NaN];
+}));
 input.medium=$('medium').value||'ba'
 $('c').disabled=['air','direct'].includes(input.medium);$('gap').disabled=input.medium==='direct'
-let {p,u,D,F}=input;
-$('time').innerHTML=([p,u,D,F].every(valid))?'<div class="grid">'+cards([['Площадь',fmt(PI*(D/20)**2)+' см²'],['Мощность',fmt(p+u,2)+' мкВт'],['Время',fmt(F*1000*PI*(D/20)**2/(p+u)/60,2)+' мин'],['Видность до',fmt(2*sqrt(p*u)/(p+u))]])+'</div>':'<p class="error">Проверьте мощности, диаметр и дозу.</p>';
+const {p,u,D,F,contrast}=input;
+const density=$('doseMode').value==='density';
+const area=density?1:PI*(D/20)**2;
+const mean=(p+u)/area;
+const visibility=2*sqrt(p*u)/(p+u)*contrast/100;
+const minutes=F*1000/mean/60;
+const doseOK=[p,u,F,mean,minutes].every(valid)&&(density||valid(D))&&contrast>=0&&contrast<=100;
+$('time').innerHTML=doseOK?'<div class="grid">'+cards([
+ ['Облучённость',fmt(mean,4)+' мкВт/см²'],['Время',minutes<0.01?Number((minutes*60).toPrecision(5)).toLocaleString('ru-RU',{maximumSignificantDigits:5})+' с':fmt(minutes,3)+' мин'],
+ ['Видность',fmt(100*visibility,2)+' %'],['Доза в максимуме',fmt(F*(1+visibility),3)+' мДж/см²']
+ ])+'</div><p>Средняя доза по полосам '+fmt(F,3)+' мДж/см². В минимуме '+fmt(F*(1-visibility),3)+' мДж/см².</p>':'<p class="error">Уточните входные данные. Согласование должно быть от 0 до 100 %.</p>';
 $('labelperiod').textContent=$('unit').value==='freq'?'Частота, мм⁻¹':$('unit').value==='um'?'Период Λ, мкм':'Период Λ, нм';
 for(let k of ['layers','setting','report','fig1','fig2','metrics','fit','choice','status','place','alternatives','scheme'])$(k).innerHTML='';
 $('exp1').disabled=$('exp2').disabled=true;$('bench').hidden=$('setpanel').hidden=true
-try{if(isLloyd())recordLloyd(input);else if(transmission())recordTransmission(input);else result(solve(input,$('unit').value,$('method').value),input)}
+const solution=$('recordWorking');
+solution.innerHTML='';
+try{
+ if(isLloyd())recordLloyd(input);
+ else if(transmission())recordTransmission(input);
+ else result(solve(input,$('unit').value,$('method').value),input);
+ const n=input.glass??(input.a+input.b/input.z**2);
+ const period=$('unit').value==='um'?input.period*1000:$('unit').value==='freq'?1e6/input.period:input.period;
+ const theta=as(min(1,input.z/(2*n*period)));
+ const steps=['sin θ ≈ '+fmt(input.z,3)+' / (2 × '+fmt(n,7)+' × '+fmt(period,5)+')',
+   'θ ≈ '+f(theta)+' · 2θ ≈ '+f(2*theta)];
+ if(doseOK)steps.push('t ≈ 1000 × '+fmt(F,4)+' / '+fmt(mean,5)+' ≈ '+fmt(minutes*60,3)+' с');
+ solution.innerHTML=methods.card('Подстановка для текущих данных',steps.join('<br>'),'Длины волн и период в нм. Угол θ — половина угла между волнами в стекле. Время рассчитано по средней дозе при заданных условиях засветки.');
+ const target=$(isLloyd()?'lloydMath':transmission()?'throughMath':'reflectionMath');
+ target.querySelector('summary').after(solution);
+}
 catch(e){$('title').textContent='Проверьте исходные данные';$('status').innerHTML='<div class="error"></div>';$('status').firstChild.textContent=String(e)}
 }
 let last='um'
 function periodSet(v,unit){last=$('unit').value=unit;$('period').value=String(v).replace('.',',');$('method').value='auto';refresh()}
-$('inputs').addEventListener('input',ev=>{if(ev.target.id!=='unit')refresh()});
+$('inputs').addEventListener('input',ev=>{if(ev.target.id!=='unit'&&ev.target.id!=='doseMode')refresh()});
 $('unit').onchange=()=>{
 let v=Number($('period').value.trim().replace(',','.')),k=$('unit').value;
 if(valid(v)){let nm=last==='um'?v*1000:last==='freq'?1e6/v:v;let next=k==='um'?nm/1000:k==='freq'?1e6/nm:nm;$('period').value=String(Number(next.toPrecision(13))).replace('.',',')}
@@ -397,7 +445,56 @@ for(const btn of document.querySelectorAll('#tasks button'))btn.onclick=()=>{
  refresh()
 };
 $('one').onclick=()=>periodSet(1,'um');$('short').onclick=()=>periodSet(transmission()?500:177.462324392,'nm');$('uv').onclick=()=>periodSet(transmission()?2000:110,'nm');
-$('medium').onchange=refresh;$('reset').onclick=()=>{$('layout').value='two';$('kind').value='r';$('medium').value='ba';fields.forEach(([k,label,v])=>$(k).value=String(v));periodSet(1,'um')};
+let doseKind='power';
+$('doseMode').onchange=()=>{
+ const next=$('doseMode').value;
+ const D=Number($('D').value.replace(',','.'));
+ const area=PI*(D/20)**2;
+ if(next!==doseKind){
+  for(const id of ['p','u']){
+   const value=Number($(id).value.replace(',','.'));
+   $(id).value=valid(D)&&valid(value)?String(Number((next==='density'?value/area:value*area).toPrecision(12))).replace('.',','):'';
+  }
+  doseKind=next;
+ }
+ refresh();
+};
+$('medium').onchange=refresh;$('reset').onclick=()=>{doseKind=$('doseMode').value='power';$('layout').value='two';$('kind').value='r';$('medium').value='ba';fields.forEach(([k,label,v])=>$(k).value=String(v));periodSet(1,'um')};
 for(let id of ['alternatives','status'])$(id).onclick=ev=>{if(ev.target.dataset.type){$('method').value=ev.target.dataset.type;refresh();$('diagram').scrollIntoView({behavior:'smooth'})}}
 for(let i of [1,2])$('exp'+i).onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('fig'+i).innerHTML],{type:'image/svg+xml;charset=utf-8'}));a.download=isLloyd()?(i===1?'Ллойд_перекрытие.svg':'Ллойд_схема.svg'):i===1?'Схема_стенда.svg':'Ход_лучей.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-refresh()
+function recordingMethods(){
+ const {card,references}=methods;
+ const waves=card('Период при записи','K = k₁ − k₂<br>Λ = 2π / |K|<br>sin θ = λ / (2 n Λ)',
+  'Две когерентные плоские волны. λ в вакууме, 2θ — угол между волнами в стекле. Λ задаётся до обработки. Вектор K нормален плоскостям модуляции. В воздухе n = 1.');
+ const glass=card('Материал образца','n = a + b / λ²',
+  'λ в нанометрах. Коэффициенты a = 1,4835694 и b = 4341,674 нм², углы 45° и показатели призм 1,4438 и 1,4467 взяты из исходного файла «Расчет отражалки.xlsx». Диапазон применимости коэффициентов не задан. Измеренное n в поле «n стекла» имеет приоритет. Размеры и доза — примеры.');
+ const edge=card('Вход через одну грань','sin α = n sin θ = λ / (2 Λ)<br>Wмин = 2 h tan θ + D / cos α',
+  'α и θ отсчитываются от нормали к входной грани. Для конечной апертуры Λ > λ/2. Оси пересекаются на глубине h, их центры на входе смещены на ±h tan θ. Диаметр D задан поперёк пучка в воздухе. Проверяется сечение в плоскости лучей до центра записи.');
+ const bench=card('План стола','β = γл + γп<br>ψ = (γл − γп) / 2<br>d = L / √2<br>OP = d + d / tan(β/2)<br>Зл = (135° − β/2) / 2<br>Зп = (45° + β/2) / 2',
+  'Два взаимно перпендикулярных плеча одинаковой длины L. Углы поверхностей зеркал отсчитываются по часовой стрелке от горизонтали вправо. O — делитель, P — пересечение продолжений осей в воздухе. При вводе через одну грань γл = γп = α. Расстояние от O до входа равно OP − h tan θ / tan α в общих единицах. Размеры призм в плане опущены.');
+ const dose=card('Экспозиция и видность','S = π (D / 2)²<br>Iᵢ = Pᵢ / S<br>t = F / (I₁ + I₂)<br>V = 2 μ √(I₁ I₂) / (I₁ + I₂)<br>Fмакс, мин = F (1 ± V)',
+  'Для расчёта по мощностям обе волны равномерно освещают общий круг на образце. При прямом вводе облучённостей площадь не используется. При F в мДж/см² и I в мкВт/см² время в секундах равно 1000 F / (I₁ + I₂). Согласование μ от 0 до 1 учитывает поляризацию и когерентность. Это падающая доза без поправки на поглощение по глубине и фотохимическую кинетику.');
+ const sources=['holography','refraction','geometry','interference','dose'];
+ const origin='<p>Границы пятен, разметка стола и проверки апертур выведены для изображённой установки методами геометрической оптики. Зазоры, фаски, расходимость и второе поперечное сечение требуют отдельной проверки.</p>';
+ $('lloydMath').insertAdjacentHTML('beforeend',waves+
+   card('Зеркало Ллойда','α = arcsin [λ / (2 Λ)]<br>sin θ = sin α / n',
+    'Пучок коллимирован, зеркало под 90° к образцу, центр пучка направлен на стык. α — угол от нормали образца и одновременно угол скольжения по зеркалу. Для конечной ширины требуется Λ > λ/2.')+
+   card('Общая ширина на глубине h','A = min(W, D / (2 cos α))<br>B = min(A, M tan α)<br>x = h tan θ<br>W(h) = max(0, min(B, A − 2x))',
+    'W — ширина образца, M — рабочая длина зеркала. На входе прямой пучок занимает [0, A], отражённый — [0, B]. В глубине они занимают [−x, A − x] и [x, B + x] до ограничения краями образца. Вводите h в пределах стекла. Профиль принят равномерным.')+
+   glass+dose+origin+references(['lloyd','mirror',...sources]));
+ $('throughMath').insertAdjacentHTML('beforeend',waves+
+   card('Пропускающая геометрия','K ∥ поверхности<br>угол между лучами 2α',
+    'Оба луча входят через рабочую грань. Их углы противоположны по знаку, штрихи перпендикулярны грани. На плане рабочая грань под 135°, нормаль под 45°.')+
+   edge+bench+glass+dose+origin+references([...sources,'moser']));
+ $('reflectionMath').insertAdjacentHTML('beforeend',waves+
+   card('Отражательная геометрия','K ⟂ рабочей грани<br>q = n cos θ<br>i = arcsin q<br>γ = 90° − i',
+    'Прямой ввод через противоположные рабочие грани из воздуха возможен при q < 1. i отсчитывается от нормали рабочей грани. При торцевой записи входной торец перпендикулярен рабочим граням. По нормали после обработки λБ = 2 nсч Λготовой.')+
+   edge+
+   card('Призмы и иммерсия','nп sin r = nж sin iж = q<br>ε = arcsin [nп sin(r − A)]<br>γ = 90° − A − ε<br>Δx = t tan iж',
+    'A — угол между входной и контактной гранями. r и iж — углы к нормали контакта. ε — знаковый угол к нормали входа. Для каждой стороны требуется nп > q, nж > q и 0° < γ < 90°. При q > 1 дополнительно nп > √[q² + (q − 1)² cot² A]. Смещение Δx вдоль грани указано за один плоскопараллельный слой толщиной t. Клин, мениск, переотражения и поглощение исключены. Для бензилового спирта 1,539 относится к 589 нм при 20 °C. При записи в УФ нужны отдельные данные.')+
+   bench+glass+dose+origin+references([...sources,'alcohol','benzyl','moser','reflection']));
+}
+recordingMethods();
+$('reflectionMath').insertAdjacentHTML('beforeend','<div id="recordWorking" class="working"></div>');
+refresh();
+

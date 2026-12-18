@@ -171,3 +171,31 @@ td:first-child,th:first-child{text-align:left}
 #kindTitle{font-size:clamp(29px,3.8vw,48px)}
 @media(max-width:500px){#kinds{gap:10px;justify-content:space-between}#kinds button{font-size:clamp(12px,3.7vw,15px)}}
 @media print{#kinds{display:none}}
+
+/* Readout and formula sheets */
+#layerOutput{border-top:1px solid var(--line);margin-top:20px;padding:17px 0 0}
+#layerOutput h3,#math h3,.math-sheet h3{margin:0 0 14px;font-size:18px;color:var(--fg);letter-spacing:-.03em}
+.layer-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;margin-bottom:15px}
+.layer-stats .stat:nth-child(n+3) strong{color:var(--info)}
+.layer-stats .stat:not(:nth-child(n+3)) strong{color:var(--fg)}
+.field-note{font-size:13px;margin:-6px 0 0}
+.caution{border-left:3px solid var(--hot);color:var(--hot);padding-left:12px}
+#math,.math-sheet,.sources{overflow-wrap:anywhere;line-height:1.55}
+.derivation{padding:16px 0;border-top:1px solid var(--line);font-size:14px}
+.derivation:first-of-type{margin-top:14px}
+.derivation h4{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--fg)}
+.eq{color:var(--info);font:500 17px/1.6 'Cambria Math',Georgia,serif;letter-spacing:.015em;background:var(--bg);padding:10px 14px;border-radius:6px;overflow-wrap:anywhere}
+.derivation p,.math-sheet p{font-size:14px;max-width:84ch}
+#math h3,.math-sheet h3{padding-top:15px;border-top:1px solid var(--line)}
+.sources{font-size:13px;color:var(--muted);padding:0 0 0 22px;margin:0}
+.sources li{padding:5px 0 5px 4px}
+.sources a{font-weight:400;text-decoration:underline;text-underline-offset:3px}
+#inputs label:has(#response),#inputs label:has(#change),#inputs label:has(#solid){border-top:1px solid var(--line);padding-top:15px}
+#inputs #profiles[open]{display:grid;gap:4px}
+#inputs label:has(#modulation),#inputs label:has(#thickness),#inputs label:has(#strain){grid-column:1/-1}
+#profiles select,#inputs select{min-width:0;max-width:100%}
+#math .working .eq,.math-sheet .working .eq{font:14px/1.7 monospace}
+#inputs label{min-width:0}
+@media(max-width:980px){.layer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.eq{font-size:16px;padding:9px}.layer-stats .stat strong{font-size:18px}#inputs label select{font-size:14px}}
+
