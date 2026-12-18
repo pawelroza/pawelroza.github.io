@@ -4,20 +4,40 @@
 <title>Запись решётки · Rozanov Lab Tools</title><meta name="robots" content="noindex">
 <link rel="icon" href="/assets/brand/PR_05_cobalt.svg">
 <script src="../theme.js"></script><link rel="stylesheet" href="../lab.css?v=3">
-</head><body data-app="bragg">
+<style>
+#transmissionModes{display:flex;flex-wrap:wrap;gap:7px}
+#transmissionModes button{background:var(--sheet);min-height:44px;font-size:14px;padding-inline:18px}
+#transmissionModes button[aria-pressed=true]{background:var(--info);color:var(--sheet);border-color:transparent}
+#lloydInputs{padding:10px 0;border:0;border-radius:0;border-top:1px solid var(--line)}
+#lloydInputs label{margin-top:11px}
+body.lloyd #group0 label:has(#L){display:none}
+body.lloyd #group0 small{display:none}
+body.lloyd #group0[open]::after{content:"Оставьте n пустым для расчёта по формуле n = a + b / λ², λ в нм.";font-size:12px;color:var(--muted);display:block;margin-top:8px;grid-column:1/-1}
+@media(max-width:500px){#transmissionModes button{padding:7px 10px;font-size:13px;flex:1}}
+@media print{#transmissionModes{display:none}}
+</style></head><body data-app="bragg">
 <header><a class="brand" href="../"><svg aria-hidden="true" width="31" height="34" viewBox="0 0 250 275" fill="currentColor"><path d="M0 0 H160 C210 0 250 35 250 82 C250 129 210 163 160 163 H21 V275 H0 V143 H160 C199 143 229 116 229 82 C229 48 199 20 160 20 H0 Z"/><path d="M135 188 H163 L250 275 H223 Z"/></svg>Rozanov Lab Tools</a>
 <nav><a href="../">← Каталог</a><button id="theme" aria-label="Сменить тему"></button></nav></header>
 <main><div class="intro"><div><div class="caption">06 / Bragg Recording</div><h1 id="kindTitle">Запись решётки</h1></div>
 <div class="actions"><button id="share" class="primary">Скопировать ссылку</button><button id="reset">Сброс</button></div></div>
 <div id="kinds" role="group" aria-label="Тип решётки"><button id="reflect">Отражательная</button><button id="transmit">Пропускающая</button></div><div id="tasks"  role="group" aria-label="Схема записи"><button data-method="auto">Автовыбор</button><button data-method="prism">Две призмы</button><button data-method="edge">Через торец</button><button data-method="face">Через две грани</button></div>
+<div id="transmissionModes" role="group" aria-label="Схема пропускающей решётки" hidden>
+<button id="twoPaths">Два пучка</button><button id="lloyd">Зеркало Ллойда</button>
+</div>
 <p id="intent">Задайте период решётки и длину волны лазера записи. Если известна только длина волны считывания, <a href="../designer/">сначала найдите период →</a></p>
-<div class="layout"><aside><section id="inputs"><label hidden>Тип решётки<select id="kind"><option value="r">Отражательная</option><option value="t">Пропускающая</option></select></label><div id="maininput">
+<div class="layout"><aside><section id="inputs"><label hidden>Тип решётки<select id="kind"><option value="r">Отражательная</option><option value="t">Пропускающая</option></select></label><label hidden>Схема пропускающей решётки<select id="layout"><option value="two">Два пучка</option><option value="lloyd">Зеркало Ллойда</option></select></label><div id="maininput">
 <label>Единицы периода<select id="unit"><option value="um">Период, мкм</option><option value="nm">Период, нм</option><option value="freq">Частота, мм⁻¹</option></select></label>
 <label><span id="labelperiod">Период Λ, мкм</span><input id="period" inputmode="decimal" value="1"></label>
 <div class="shortcuts" id="presets"><button id="one">1 мкм</button><button id="short">177,46 нм</button><button id="uv">110 нм</button></div>
 <label>Лазер записи λ, нм<input id="z" inputmode="decimal" value="325"></label>
 <label hidden>Схема<select id="method"><option value="auto">Авто</option><option value="edge">Торец</option><option value="prism">Призмы</option><option value="face">Две грани</option></select></label>
-</div><details id="through" hidden><summary>Апертура рабочей грани</summary>
+</div><details id="lloydInputs" open hidden><summary>Зеркало и пучок</summary>
+<label>Длина зеркала от стыка, мм<input id="mirror" value="100" inputmode="decimal"></label>
+<label>Диаметр пучка в воздухе, мм<input id="diameter" value="30" inputmode="decimal"></label>
+<label>Ширина образца от стыка, мм<input id="wide" value="10" inputmode="decimal"></label>
+<label>Глубина в стекле h, мм<input id="level" value="0" inputmode="decimal"></label>
+<p>Размеры для примера. Введите рабочую длину зеркала, диаметр поперёк луча и глубину от входной поверхности. При h = 0 расчёт относится к поверхности.</p>
+</details><details id="through" hidden><summary>Апертура рабочей грани</summary>
 <label>Ширина грани, мм<input id="width" value="25" inputmode="decimal"></label>
 <label>Глубина пересечения h, мм<input id="depth" value="2" inputmode="decimal"></label>
 <label>Диаметр пучка в воздухе, мм<input id="dia" value="2" inputmode="decimal"></label>
@@ -26,9 +46,14 @@
 <div class="bar"><div><div class="caption" id="scheme"></div><h2 id="title"></h2></div><div class="actions"><button id="exp2">↓ SVG</button><button id="csv">↓ CSV</button><button onclick="print()">Печать</button></div></div>
 <div id="aim" aria-live="polite"></div><div id="status"></div><div id="fig2"></div><div id="metrics" class="grid"></div><div id="fit"></div><p id="choice"></p></section>
 <section id="setpanel"><h2>Что выставить на столе</h2><div id="setting"></div><p id="report"></p></section>
-<section id="bench"><div class="bar"><h2>Разметка стола</h2><button id="exp1">↓ SVG</button></div><div id="fig1"></div><p id="place"></p></section>
+<section id="bench"><div class="bar"><h2 id="benchTitle">Разметка стола</h2><button id="exp1">↓ SVG</button></div><div id="fig1"></div><p id="place"></p></section>
 <div id="layers"></div><details id="alternativesPanel"><summary>Доступные схемы</summary><div id="alternatives"></div><p>Автовыбор сначала проверяет призмы, затем торец и противоположные грани. Для торца отдельно проверьте ширину апертуры.</p></details>
-<details><summary>Экспозиция</summary><div id="time"></div><p>Задайте мощности после потерь, диаметр общей равномерно освещённой площадки и дозу в параметрах экспозиции. Приведённые значения служат примером.</p></details><details id="throughMath" hidden><summary>Формулы и допущения</summary>
+<details><summary>Экспозиция</summary><div id="time"></div><p>Задайте мощности после потерь, диаметр общей равномерно освещённой площадки и дозу в параметрах экспозиции. Приведённые значения служат примером.</p></details><details id="lloydMath" hidden><summary>Формулы и допущения</summary>
+<p>Плоское зеркало и рабочая поверхность образуют прямой угол. Плоскость падения перпендикулярна линии стыка. Угол α отсчитывается от нормали к образцу, он же угол скольжения по зеркалу. В воздухе Λ = λ / (2 sin α). При Λ ≤ λ / 2 запись в этой геометрии невозможна. В стекле sin θ = sin α / n. Период вдоль поверхности сохраняется.</p>
+<p>Для равномерного пучка диаметра D с осью на стыке ширина перекрытия на входе B = min(W, M tan α, D / (2 cos α)). M — активная длина зеркала, W — доступная ширина образца. На глубине h ширина равна max(0, B − 2h tan θ). Выберите h в пределах образца.</p>
+<p>Это оценка для коллимированного пучка, идеального стыка и плоских поверхностей. Зазор, фаски, расходимость, когерентность и потери могут уменьшить полезную ширину. Для расходящейся волны период может меняться по полю.</p>
+<p><a href="https://ris.utwente.nl/ws/portalfiles/portal/5578240/laser_interference_lithography_-_Henk.pdf#page=4">Laser Interference Lithography · схема Ллойда</a></p>
+</details><details id="throughMath" hidden><summary>Формулы и допущения</summary>
 <p>Две плоские когерентные волны одинаковой длины волны входят через одну рабочую поверхность. Углы от нормали равны по модулю и противоположны по знаку. sin α = λзап / (2Λ) в воздухе, sin θ = sin α / n в стекле. Угол между пучками в воздухе равен 2α. Для конечной апертуры требуется Λ &gt; λзап / 2.</p>
 <p>Минимальная ширина входа равна 2h tan θ + D / cos α. Проверьте толщину пластины и перекрытие пучков. Расчёт для симметричного стенда с равными ортогональными плечами. Наклон штрихов, усадка и призменный ввод для пропускающей схемы не учитываются.</p></details>
 <details id="reflectionMath"><summary>Формулы и допущения</summary>
@@ -44,4 +69,4 @@
 </details></div></div></main>
 <footer><span>Павел Розанов</span><span>Лазерная физика и фотоника</span></footer>
 
-<script src="record.js?v=3"></script><script src="bridge.js?v=3"></script></body></html>
+<script src="record.js?v=4"></script><script src="bridge.js?v=4"></script></body></html>

@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),groups=[
 ['Призмы и иммерсия',['l','n левой призмы',1.4438],['r','n правой призмы',1.4467],['A','A слева, °',45],['B','A справа, °',45],['c','n жидкости при λ',''],['gap','Толщина слоя, мкм','']],
 ['Экспозиция',['p','P слева, мкВт',20],['u','P справа, мкВт',20],['D','Пятно дозы, мм',20],['F','Доза, мДж/см²',10]]]
 const hints=['При пустом n используем дисперсию из исходного расчёта. Оба плеча стола одинаковы.','Пример размеров. T — чистая ширина между рабочими гранями. h — от торца до центра записи. D измеряется в воздухе поперёк пучка.','A — острый угол между входной и контактной гранями. Для бензилового спирта n²⁰ᴰ ≈ 1,539 при 589 нм. На 325 нм введите отдельное значение. Пустое поле n жидкости оставляет проверку жидкости открытой. Толщина указана для одного слоя с каждой стороны.','Замените примеры измерениями.']
-const fields=[['width','Ширина',25],['depth','Глубина',2],['dia','Диаметр',2],['period','',1],['z','',325],...groups.flatMap(g=>g.slice(1))];
+const fields=[['mirror','Длина зеркала',100],['diameter','Диаметр пучка',30],['wide','Ширина образца',10],['level','Глубина',0],['width','Ширина',25],['depth','Глубина',2],['dia','Диаметр',2],['period','',1],['z','',325],...groups.flatMap(g=>g.slice(1))];
 $('extra').innerHTML=groups.map(([name,...rows],i)=>'<details id="group'+i+'" '+(i===2&&window.innerWidth>780?'open':'')+'><summary>'+name+'</summary>'+rows.map(([k,label,v])=>'<label>'+label+'<input autocomplete="off" inputmode="decimal" id="'+k+'" value="'+v+'"></label>').join('')+(i===2?'<label>Контакт<select id="medium"><option value="ba">Бензиловый спирт</option><option value="other">Другая жидкость</option><option value="air">Воздух</option><option value="direct">Без прослойки</option></select></label>':'')+'<small>'+hints[i]+'</small></details>').join('')
 const {PI,sin,cos,tan,asin,sqrt,abs,min,max}=Math,R=PI/180,as=x=>asin(x)/R,fmt=(v,n=3)=>v.toFixed(n).replace('.',','),ang=x=>fmt(x)+'°',cards=a=>a.map(([name,v])=>'<span>'+name+'<b>'+v+'</b></span>').join('');
 const f=x=>fmt(abs(x)<.00005?0:x,4)+'°',valid=x=>Number.isFinite(x)&&x>0;
@@ -203,19 +203,140 @@ $('fig1').innerHTML=plan(v);$('exp1').disabled=false;
 $('place').textContent='O — делитель. P — пересечение продолжений осей в воздухе. '+(edge&&fit&&fit.room?'От O вдоль диагонали OP до входного торца '+fmt(fit.entry,4)+' см, до центра записи C '+fmt(fit.center,4)+' см.':prism?'Реальное положение центра записи зависит от размеров призм и толщины образца.':'Преломление сдвигает центр записи относительно P.')
 }else $('place').textContent='Укажите положительную длину плеча L для разметки стола.'
 }}
+// Collimated plane wave centred on the 90° mirror / sample junction.
+// Distances along the entrance face are measured outwards from that junction.
+function lloydGeometry(input,unit){
+ const {z,period,glass,a,b,mirror,wide,diameter,level}=input;
+ if(!valid(z)||!valid(period))throw 'Укажите положительный период или частоту и длину волны записи.';
+ const P=unit==='um'?period*1000:unit==='freq'?1e6/period:period;
+ const s=z/(2*P),m=glass===null?a+b/z**2:glass;
+ if(!valid(m)||m<=1)throw 'Проверьте показатель стекла на длине волны записи.';
+ if(!(s>0&&s<1))throw 'Для зеркала Ллойда в воздухе нужен период строго больше '+fmt(z/2,4)+' нм. На границе луч скользит вдоль образца.';
+ if(![mirror,wide,diameter].every(valid)||!Number.isFinite(level)||level<0)throw 'Длина зеркала, ширина образца и диаметр пучка должны быть положительными. Для поверхности введите глубину 0.';
+ const alpha=as(s),theta=as(s/m),slope=tan(alpha*R),c=cos(alpha*R);
+ const byMirror=mirror*slope,byBeam=diameter/(2*c),surface=min(wide,byMirror,byBeam);
+ const offset=level*tan(theta*R),overlap=max(0,surface-2*offset);
+ const neededM=wide/slope,neededD=2*wide*c;
+ if(![P,alpha,theta,byMirror,byBeam,offset,neededM,neededD].every(Number.isFinite))throw 'Проверьте порядок величин и единицы измерения.';
+ return {z,P,m,mirror,wide,diameter,level,alpha,theta,byMirror,byBeam,surface,offset,overlap,neededM,neededD};
+}
+function lloydPlot(v){
+ const {alpha,theta,z,P}=v;
+ const {poly,line,txt,dot,arrow,arc,end}=canvas(460);
+ const X=607,Y=322,k=tan(alpha*R),r=min(318,97/k),h=r*k;
+ const A=[X-r,Y],C=[X,Y-h],J=[X,Y];
+ txt(26,33,'Зеркало Ллойда',navy,22,'start',1);
+ txt(874,33,'λ = '+fmt(z,1)+' нм     Λ = '+fmt(P,2)+' нм',gray,18,'end');
+ line([26,49],[874,49],faint,1);
+ poly([[X,88],[827,88],[827,Y],[X,Y]],'#eef2fc',faint,1.4);
+ line([X,88],J,navy,3);txt(715,75,'Образец',navy,18,'middle',1);
+ line([60,Y],J,navy,5);
+ for(let i=70;i<X;i+=16)line([i,Y+3],[i-11,Y+14],gray,1.3);
+ txt(270,361,'Отражающая поверхность',navy,17,'middle',1);
+ line([X-20,Y],[X-20,Y-20],gray,1.3);line([X-20,Y-20],[X,Y-20],gray,1.3);
+ txt(X+14,Y+27,'90°',navy,17,'start',1);
+ line([53,Y-h],[818,Y-h],gray,1.2,'6 5');
+ const d=min(X-70,(Y-h-88)/k),e=min(X-r-70,(Y-88)/k);
+ const B=[X-d,C[1]-k*d],D=[A[0]-e,Y-k*e];
+ const centreLen=min(X-70,(Y-88)/k);
+ line([X-centreLen,Y-centreLen*k],J,gray,1.2,'3 6');
+ arrow(B,C,blue,.44,3.8);arrow(D,A,teal,.5,3.8);
+ arrow(A,C,teal,.57,3.8);dot(A,teal,4.7);
+ const out=min(191,(Y-C[1]-1)/tan(theta*R), (C[1]-92)/tan(theta*R));
+ if(out>0){
+  line(C,[X+out,C[1]+out*tan(theta*R)],blue,2.7);
+  line(C,[X+out,C[1]-out*tan(theta*R)],teal,2.7);
+ }
+ for(let i=-3;i<=3;i++)line([X+18,C[1]+5*i],[X+79,C[1]+5*i],amber,1.6);
+ dot(C,amber,5);dot(J,navy,4);
+ if(h>30&&r>28){
+  const rad=min(77,d*.62,r*.63);
+  arc(C,rad,180,180+alpha,blue);arc(C,rad,180-alpha,180,teal);
+  if(rad>30&&alpha>7){
+   txt(X-rad-21,C[1]-8,'α',blue,16,'middle',1);
+   txt(X-rad-21,C[1]+19,'α',teal,16,'middle',1);
+  }
+ }
+ txt(715,121,'θ = '+f(theta),navy,16,'middle',1);
+ txt(715,146,'K  ↕',amber,17,'middle',1);
+ line([26,380],[874,380],faint,1);
+ line([30,407],[69,407],blue,4);txt(81,413,'Прямой луч',blue,18,'start',1);
+ line([280,407],[319,407],teal,4);txt(331,413,'После отражения',teal,18,'start',1);
+ txt(873,413,'α = '+f(alpha),navy,19,'end',1);
+ txt(26,445,'Один широкий пучок. Два параллельных луча показаны до отражения. Схема без масштаба.',gray,16,'start');
+ return end();
+}
+function lloydWidths(v){
+ const {level,wide,byBeam,byMirror,surface,overlap,offset}=v;
+ const {poly,line,txt,end}=canvas(320);
+ const left=228,span=480,p=x=>left+span*min(1,x/wide);
+ txt(26,35,'От стыка вдоль образца',navy,21,'start',1);
+ txt(875,35,'Ширина '+fmt(wide,3)+' мм',navy,18,'end');
+ line([left,77],[p(wide),77],gray,1.2);
+ for(let j=0;j<=4;j++){
+  const x=p(wide*j/4);line([x,73],[x,282],faint,1.1,'4 4');
+  txt(x,66,fmt(wide*j/4,2),gray,15);
+ }
+ const rows=[['По зеркалу',0,byMirror,teal],['По пучку',0,byBeam,blue],['На поверхности',0,surface,amber],['При h = '+fmt(level,2)+' мм',offset,overlap,navy]];
+ rows.forEach(([label,x0,w,color],i)=>{
+  const y=108+48*i;
+  txt(26,y+6,label,navy,17,'start');
+  line([left,y],[p(wide),y],faint,16);
+  if(w>0)line([p(x0),y],[p(x0+w),y],color,16);
+  txt(875,y+6,fmt(w,3)+' мм',color,18,'end',1);
+ });
+ txt(26,303,'Длины полос ограничены шириной образца. Справа указаны расчётные значения.',gray,16,'start');
+ return end();
+}
+function recordLloyd(input){
+ const v=lloydGeometry(input,$('unit').value);
+ const {alpha,theta,z,P,m,wide,byBeam,byMirror,surface,overlap,offset,level,neededM,neededD}=v;
+ $('scheme').textContent='ПРОПУСКАЮЩАЯ РЕШЁТКА';
+ $('title').textContent='Зеркало Ллойда';
+ $('aim').innerHTML='<div class="grid">'+cards([['Поворот сборки',f(alpha)],['К нормали зеркала',f(90-alpha)],['Между лучами',f(2*alpha)]])+'</div><p>Ноль столика — луч перпендикулярен образцу и параллелен зеркалу. Поверните всю сборку на <b>'+f(alpha)+'</b> так, чтобы часть пучка попала на зеркало.</p>';
+ $('status').innerHTML='<p>Закрепите зеркало под 90° к рабочей грани. Направьте центр широкого коллимированного пучка на их стык. Угол луча к плоскости зеркала равен α.</p>';
+ $('fig2').innerHTML=lloydPlot(v);$('exp2').disabled=false;
+ $('metrics').innerHTML=cards([['В стекле от нормали',f(theta)],['Между лучами в стекле',f(2*theta)],['Частота',fmt(1e6/P,2)+' мм⁻¹'],['Ширина на глубине h',fmt(overlap,3)+' мм']]);
+ const limits=[];
+ if(byMirror<wide-1e-10)limits.push('увеличьте длину зеркала до '+fmt(neededM,3)+' мм или больше');
+ if(byBeam<wide-1e-10)limits.push('расширьте пучок минимум до '+fmt(neededD,3)+' мм');
+ $('fit').innerHTML='<div class="'+(limits.length?'error':'ok')+'">На поверхности перекрывается '+fmt(surface,3)+' из '+fmt(wide,3)+' мм. '+(limits.length?'Для полной ширины '+limits.join(' и ')+'.':'По геометрии пучки покрывают всю ширину.')+'</div>'+(overlap>0?'<p>На глубине '+fmt(level,3)+' мм область перекрытия лежит от '+fmt(offset,3)+' до '+fmt(surface-offset,3)+' мм от стыка.</p>':'<div class="error">На этой глубине общей освещённой полосы уже нет. Уменьшите h или увеличьте перекрытие на входе.</div>');
+ $('choice').textContent='Пучок показан двумя лучами. Для максимального контраста ориентируйте линейную поляризацию перпендикулярно плоскости рисунка (s).';
+ $('setpanel').hidden=false;
+ const rows=[['В воздухе от нормали образца','+'+f(alpha),'−'+f(alpha)],['В стекле от нормали образца','+'+f(theta),'−'+f(theta)],['Падение от нормали зеркала','—',f(90-alpha)]];
+ $('setting').innerHTML='<table><thead><tr><th>Отсчёт</th><th>Прямой</th><th>Отражённый</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table><p>Знак «+» соответствует повороту по часовой стрелке на схеме. При зеркальном расположении установки знаки меняются.</p>';
+ $('report').textContent='λ = '+fmt(z,3)+' нм. Λ = '+fmt(P,5)+' нм. Показатель стекла n = '+fmt(m,7)+'.';
+ $('bench').hidden=false;$('fig1').innerHTML=lloydWidths(v);$('exp1').disabled=false;
+ $('place').textContent='Для полной ширины на поверхности нужны зеркало длиной не менее '+fmt(neededM,3)+' мм и пучок диаметром не менее '+fmt(neededD,3)+' мм. Это геометрическая оценка в плоскости лучей, без учёта профиля интенсивности и фасок.';
+}
+
+
+const isLloyd=()=>transmission()&&$('layout').value==='lloyd';
 const transmission=()=>$('kind').value==='t';
 const reflectInfo=$('intent').innerHTML;
 function setRecordingKind(){
  const t=transmission();
  $('tasks').hidden=$('group1').hidden=$('group2').hidden=$('alternativesPanel').hidden=$('reflectionMath').hidden=t;
- $('through').hidden=$('throughMath').hidden=!t;
+ const ll=isLloyd();
+ $('transmissionModes').hidden=!t;
+ $('through').hidden=$('throughMath').hidden=!t||ll;
+ $('lloydInputs').hidden=$('lloydMath').hidden=!ll;
+ $('lloyd').setAttribute('aria-pressed',String(ll));
+ $('twoPaths').setAttribute('aria-pressed',String(!ll));
+ $('benchTitle').textContent=ll?'Ширина области записи':'Разметка стола';
+ document.body.classList.toggle('lloyd',ll);
+ $('p').parentNode.firstChild.textContent=ll?'Прямой луч, мкВт':'P слева, мкВт';
+ $('u').parentNode.firstChild.textContent=ll?'После зеркала, мкВт':'P справа, мкВт';
+ $('group0').querySelector('summary').textContent=ll?'Показатель стекла':'Стекло и стенд';
  $('kindTitle').textContent=t?'Запись пропускающей решётки':'Запись решётки';
  $('reflect').setAttribute('aria-pressed',String(!t));
  $('transmit').setAttribute('aria-pressed',String(t));
- $('intent').innerHTML=t?'Два пучка входят симметрично через одну рабочую грань из воздуха. Задайте период и длину волны записи или <a href="../designer/#kind=1">рассчитайте период по углу считывания →</a>.':reflectInfo;
+ $('intent').innerHTML=ll?'Один пучок освещает зеркало и образец. Задайте период и длину волны записи, чтобы получить угол поворота сборки и ширину перекрытия.':t?'Два пучка входят симметрично через одну рабочую грань из воздуха. Задайте период и длину волны записи или <a href="../designer/#kind=1">рассчитайте период по углу считывания →</a>.':reflectInfo;
  $('short').textContent=t?'500 нм':'177,46 нм';
  $('uv').textContent=t?'2 мкм':'110 нм';
 }
+$('lloyd').onclick=()=>{$('layout').value='lloyd';refresh()};
+$('twoPaths').onclick=()=>{$('layout').value='two';refresh()};
 $('reflect').onclick=()=>{$('kind').value='r';refresh()};
 $('transmit').onclick=()=>{$('kind').value='t';refresh()};
 function recordTransmission(input){
@@ -259,7 +380,7 @@ $('time').innerHTML=([p,u,D,F].every(valid))?'<div class="grid">'+cards([['Пл�
 $('labelperiod').textContent=$('unit').value==='freq'?'Частота, мм⁻¹':$('unit').value==='um'?'Период Λ, мкм':'Период Λ, нм';
 for(let k of ['layers','setting','report','fig1','fig2','metrics','fit','choice','status','place','alternatives','scheme'])$(k).innerHTML='';
 $('exp1').disabled=$('exp2').disabled=true;$('bench').hidden=$('setpanel').hidden=true
-try{if(transmission())recordTransmission(input);else result(solve(input,$('unit').value,$('method').value),input)}
+try{if(isLloyd())recordLloyd(input);else if(transmission())recordTransmission(input);else result(solve(input,$('unit').value,$('method').value),input)}
 catch(e){$('title').textContent='Проверьте исходные данные';$('status').innerHTML='<div class="error"></div>';$('status').firstChild.textContent=String(e)}
 }
 let last='um'
@@ -276,7 +397,7 @@ for(const btn of document.querySelectorAll('#tasks button'))btn.onclick=()=>{
  refresh()
 };
 $('one').onclick=()=>periodSet(1,'um');$('short').onclick=()=>periodSet(transmission()?500:177.462324392,'nm');$('uv').onclick=()=>periodSet(transmission()?2000:110,'nm');
-$('medium').onchange=refresh;$('reset').onclick=()=>{$('kind').value='r';$('medium').value='ba';fields.forEach(([k,label,v])=>$(k).value=String(v));periodSet(1,'um')};
+$('medium').onchange=refresh;$('reset').onclick=()=>{$('layout').value='two';$('kind').value='r';$('medium').value='ba';fields.forEach(([k,label,v])=>$(k).value=String(v));periodSet(1,'um')};
 for(let id of ['alternatives','status'])$(id).onclick=ev=>{if(ev.target.dataset.type){$('method').value=ev.target.dataset.type;refresh();$('diagram').scrollIntoView({behavior:'smooth'})}}
-for(let i of [1,2])$('exp'+i).onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('fig'+i).innerHTML],{type:'image/svg+xml;charset=utf-8'}));a.download=i===1?'Схема_стенда.svg':'Ход_лучей.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+for(let i of [1,2])$('exp'+i).onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('fig'+i).innerHTML],{type:'image/svg+xml;charset=utf-8'}));a.download=isLloyd()?(i===1?'Ллойд_перекрытие.svg':'Ллойд_схема.svg'):i===1?'Схема_стенда.svg':'Ход_лучей.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 refresh()
