@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Голографические диффузоры · Rozanov Lab Tools</title><meta name="robots" content="noindex">
+<link rel="icon" href="/assets/brand/PR_05_cobalt.svg">
+<script src="../theme.js"></script><link rel="stylesheet" href="../lab.css?v=7">
+<link rel="stylesheet" href="ui.css?v=1">
+</head><body data-app="diffuser">
+<header><a class="brand" href="../"><svg aria-hidden="true" width="31" height="34" viewBox="0 0 250 275" fill="currentColor"><path d="M0 0 H160 C210 0 250 35 250 82 C250 129 210 163 160 163 H21 V275 H0 V143 H160 C199 143 229 116 229 82 C229 48 199 20 160 20 H0 Z"/><path d="M135 188 H163 L250 275 H223 Z"/></svg>Rozanov Lab Tools</a>
+<nav><a href="../">← Каталог</a><button id="theme" aria-label="Сменить тему"></button></nav></header>
+<main><div class="intro"><div><div class="caption">07 / Holographic Diffuser</div><h1 id="kindTitle">Голографические диффузоры</h1></div>
+<div class="actions"><button id="share" class="primary">Скопировать ссылку</button><button id="reset">Сброс</button></div></div>
+<div id="tasks" role="group" aria-label="Что рассчитать">
+  <button data-mode="angle">Подобрать угол</button>
+  <button data-mode="spot">Рассчитать пятно</button>
+  <button data-mode="design">Подобрать запись</button>
+  <button data-mode="check">Проверить запись</button>
+</div>
+<p id="intent"></p>
+<div class="layout">
+<aside>
+  <section id="inputs" aria-label="Условия расчёта"></section>
+</aside>
+<div>
+  <div id="error" role="alert" hidden></div>
+  <section id="answer" hidden>
+    <div id="lead" aria-live="polite"></div>
+    <div id="axis" role="group" aria-label="Сечение оптической схемы">
+      <button data-axis="0">Сечение X</button><button data-axis="1">Сечение Y</button>
+    </div>
+    <div id="warnings"></div>
+    <div id="recordBox">
+      <h2>Схема записи</h2>
+      <div id="fig1"></div>
+      <p class="legend" id="geometry"></p>
+    </div>
+    <div id="stats"></div>
+    <div id="thick"></div>
+    <div id="exposure"></div>
+    <h2 id="screenTitle">Считывание на плоском экране</h2>
+    <div id="fig2"></div>
+    <div class="key"><span>Угол рассеяния Θ</span><span>Половина максимума на экране</span></div>
+    <p id="screenNote"></p>
+    <div id="next"></div>
+    <h2>Пятно и сечения</h2>
+    <div id="chart"></div>
+    <div id="probe" role="status">Коснитесь карты или графика для отсчёта</div>
+    <p class="legend">Показана усреднённая огибающая. Светлый центр соответствует максимуму, тёмно-синие области — слабой засветке. Мелкие спеклы и прямой пучок исключены.</p>
+    <div id="collection"></div>
+    <div id="contrastInfo"></div>
+    <h2>Сохранить расчёт</h2>
+    <div class="bar"><div class="actions">
+      <button id="svg">↓ SVG</button><button id="csv">↓ CSV</button>
+    </div><button id="print">Печать</button></div>
+    <p class="legend">SVG содержит все показанные схемы и карту. CSV включает исходные данные, результаты и численные профили X и Y.</p>
+  </section>
+  <details id="theory"><summary>Формулы и допущения</summary>
+  <div id="math">
+    <div class="working" id="working"></div>
+    <h3>От индикатрисы к пятну</h3>
+    <div class="derivation">
+      <h4>Как измеряется ширина [1, 2]</h4>
+      <div class="eq">Θ = 2θ<sub>½</sub> &nbsp; · &nbsp; W<sub>угол</sub> = 2L tan(Θ/2)</div>
+      <p>Θ — полный внешний угол по уровню 50 % от максимума силы излучения I = dP/dΩ. Угол измеряют вокруг нормали при постоянном радиусе. L — расстояние от диффузора до плоского экрана по нормали. Все углы в формулах в радианах, на стенде в градусах. Поле точечного источника применимо, когда исходное пятно мало по сравнению с L и с поперечным размытием.</p>
+      <div class="eq">θ = arctan(√(x² + y²) / L)<br>E = I(θ, φ) cos³θ / L²</div>
+      <p>На экране облучённость E = dP/dA убывает из-за наклона площадки и изменения расстояния до неё. Ширину W<sub>½</sub> на экране находим по первому пересечению E/E₀ = ½ с каждой стороны. Обратная задача решается делением отрезка пополам. Геометрическая ширина W<sub>угол</sub> показывает проекцию лучей, отвечающих I/I₀ = ½. Это разные величины.</p>
+    </div>
+    <div class="derivation">
+      <h4>Вид индикатрисы</h4>
+      <div class="eq">u² = [g(θ) cos φ / g(Θₓ/2)]² + [g(θ) sin φ / g(Θᵧ/2)]²<br>I / I₀ = exp(−ln 2 · uᵖ)</div>
+      <p>В моделях по углу g(θ) = θ. Для гаусса p = 2, для супергаусса p = 4. Это заданные формы усреднённой индикатрисы. φ отсчитывается от оси X. По одному углу FWHM восстановить весь профиль невозможно. В моделях записи g(θ) = sin θ. Для гауссовой засветки p = 2, для равномерной апертуры вместо экспоненты используется функция перекрытия ниже.</p>
+      <div class="eq">Θ² ≈ Θ²<sub>дифф</sub> + Θ²<sub>вх</sub></div>
+      <p>Квадратичная сумма применена только для независимых гауссовых угловых распределений, с одинаковой входной расходимостью по двум осям. Ограничение 15° выбрано для малых углов. Для измеренной суммарной индикатрисы оставьте расходимость равной нулю. Диаметры на уровне 1/e² в это поле вводить нельзя.</p>
+    </div>
+    <div class="derivation">
+      <h4>Круглый приёмник и равномерность [1]</h4>
+      <div class="eq">θₐ = arctan[dₐ / (2L)]<br>F(t) = ∫₀²π ∫₀ᵗ (I / I₀) sin θ dθ dφ<br>ηₐ = F(θₐ) / F(π/2)<br>⟨E⟩ / E₀ = 4L² F(θₐ) / (πdₐ²)</div>
+      <p>Апертура диаметра dₐ центрирована. Численно интегрируем заданный профиль по телесному углу. При заданной рассеянной мощности P в передней полусфере имеем Pₐ = ηₐP и E₀ = P / [L² F(π/2)]. Отношение минимума к максимуму в приёмнике равно наименьшему из двух краевых значений по X и Y, нормированному на центр. Эти метрики относятся только к огибающей. Узкий нулевой порядок, потери, поляризация и фон в P не входят.</p>
+    </div>
+    <h3>Однопучковая осевая запись</h3>
+    <div class="derivation"><h4>Размер спекла в плоскости слоя [3–6]</h4>
+      <div class="eq">qᵢ = Dᵢ / Z &nbsp; · &nbsp; bᵢ = B λз / qᵢ<br>Гаусс &nbsp; B = 4√(ln 2) / π ≈ 1,06004<br>Диск &nbsp; B ≈ 1,02899</div>
+      <p>Использованы вакуумные λз и λч в единицах длины b. Z — воздушный зазор R для матового стекла или фокусное расстояние f для освещённого зрачка в схеме Фурье. Оцениваем осевую область, без виньетирования, при параксиальном распространении. Предполагаются когерентное освещение, полностью развитое поле и достаточно широкая диаграмма первичного рассеивателя. При малом зазоре предпочтительно измерить b.</p>
+      <p>b — полная ширина центрального пика нормированной автоковариации интенсивности C(Δ) = ⟨δI(x) δI(x + Δ)⟩ / ⟨δI²⟩ на уровне ½. Уберите фон и медленную огибающую. Для гауссовой засветки D — полный диаметр на уровне 1/e², C = exp[−(πqΔ / 2λз)²]. Для равномерной эллиптической апертуры D — полный размер, C = [2J₁(v)/v]², v = πqΔ/λз. Часто приводимое 2,44λзf/D — ширина между первыми нулями для диска. Её нельзя подставлять вместо b.</p>
+    </div>
+    <div class="derivation">
+      <h4>Оценка для тонкой слабой записи [3, 5–8]</h4>
+      <div class="eq">sin(Θᵢ/2) ≈ K qᵢ λч / λз<br>Dᵢ ≈ Z sin(Θᵢ/2) λз / (K λч)</div>
+      <p>Это расчётная модель. При линейном отклике, слабой фазовой модуляции и нормальном считывании диффузная часть дальнего поля пропорциональна спектру флуктуаций записанной интенсивности. В первом приближении тот равен автокорреляции распределения засветки по сдвигу Z λз sin θ / λч. Для гаусса перекрытие равно exp[−4(s/D)²] при сдвиге s, откуда K = √(ln 2)/2. Для диска K ≈ 0,403973 — корень A(K) = ½.</p>
+      <div class="eq">A(v) = (2/π)[arccos v − v√(1 − v²)]<br>I / I₀ = A(Ku) &nbsp; при Ku ≤ 1</div>
+      <p>За пределами перекрытия A = 0. Для эллипса используется та же функция в масштабированных координатах. Если задан b, заменяем q на Bλз/b. В тонкой модели λз сокращается. Форма автоковариации при этом предполагается известной. В режиме подбора Z по X размер по Y подстраивается под тот же Z.</p>
+      <div class="eq">sin(Θᵢ/2) ≈ KBλч / bᵢ &nbsp; · &nbsp; bᵢ ≈ KBλч / sin(Θᵢ/2)</div>
+      <p>Подбор записи относится только к тонкому приближению. В нём нет многократного рассеяния, насыщения, ограничения разрешения, термообработки, усадки, рефракции на наклонных гранях и угловой зависимости пропускания. Предупреждения при D/Z &gt; 0,3 и Θ &gt; 20° — ориентиры для проверки применимости. При D/Z &gt; 1 геометрический расчёт отключён. Угол готового ФТР-образца проверяйте отдельно на каждой длине волны.</p>
+    </div>
+    <div class="derivation">
+      <h4>Что меняет толщина [3, 4, 8, 9]</h4>
+      <p>Дополнительная оценка для гауссовой засветки. Это отдельное приближение для центрального сечения слабой объёмной голограммы, без подгонки по эксперименту. Принимаем независимые случайные фазы и среднеквадратичную ширину направления a = qᵢ / 4 по выбранной оси. Пара записывающих волн с заданной разностью поперечных волновых векторов имеет разброс среднего направления a/√2. При нормальном считывании усредняем множитель sinc²(Δk<sub>z</sub>d/2) из первого приближения Борна.</p>
+      <div class="eq">s = sin θ &nbsp; · &nbsp; k = 2π / λч<br>μ = kd [nч − √(nч² − s²)]<br>σ = kd s a / (√2 nз)<br>V = 2 ∫₀¹ (1−t) exp(−σ²t²/2) cos(μt) dt</div>
+      <p>μ и σ — среднее и СКО безразмерной продольной расстройки Δk<sub>z</sub>d. Для записывающих лучей оставлен параксиальный член второго порядка. Интеграл следует из треугольного фурье-образа sinc², где sinc x = sin(x)/x. Ширина берётся по первому спаду (I/I₀)V до ½. При d → 0 получаем V → 1. Сравнение ограничено q ≤ 0,4 и Θ ≤ 30°. Расчёт даёт относительное сужение, абсолютную эффективность по нему определить нельзя.</p>
+    </div>
+    <div class="derivation">
+      <h4>Доза и контраст [3, 10]</h4>
+      <div class="eq">H = ∫ E dt ≈ Et &nbsp; · &nbsp; E = P / S<br>C = σ<sub>I</sub> / ⟨I⟩ &nbsp; · &nbsp; Cₙ = C₁ / √N</div>
+      <p>Доза — средняя на поверхности фоточувствительной области при постоянной облучённости. Используйте мощность после оптики на той же площади. Оптимальная доза зависит от образца. Контраст считается по однородному участку при считывании. Закон √N требует независимых реализаций с одинаковой средней интенсивностью, складываемых по интенсивности. Повторные кадры неподвижной картины не дают этого эффекта.</p>
+    </div>
+    <h3>Источники и границы применения</h3>
+    <ol class="sources">
+      <li><a href="https://lso.viavisolutions.com/wp-content/uploads/2014/11/Engineered-Diffusers-intensity-vs-irrandiance-v2.pdf">RPC Photonics. Engineered Diffusers — Intensity vs Irradiance</a>. Формулы (1)–(3), угловой и плоский детекторы.</li>
+      <li><a href="https://luminitco.com/resources/faqs-for-light-shaping-diffusers/">Luminit. Light Shaping Diffusers, FAQ</a>. Полный угол FWHM и входная расходимость.</li>
+      <li><a href="https://doi.org/10.1364/JOSA.66.001145">J. W. Goodman. Some fundamental properties of speckle</a>. JOSA 66, 1145–1150 (1976), формулы (10)–(13), спектр, усреднение.</li>
+      <li><a href="https://doi.org/10.1364/JOSAA.7.000827">L. Leushacke, M. Kirchner. Three-dimensional correlation coefficient of speckle intensity for rectangular and circular apertures</a>. JOSA A 7 (1990).</li>
+      <li><a href="https://lso.viavisolutions.com/pdfs/Optical_Diffuser_Technologies_Final_030215.pdf">RPC Photonics. Optical Diffuser Technologies</a>. Свободный промежуток и размер зерна.</li>
+      <li><a href="https://doi.org/10.1364/OE.26.008916">K. Murphy et al. Holographic beam-shaping diffractive diffusers fabricated by using controlled laser speckle</a>. Optics Express 26 (2018). Зрачок и фокусировка, эксперимент на фотополимере.</li>
+      <li><a href="https://doi.org/10.1016/j.ijleo.2025.172585">F. Li et al. Holographic speckle diffusers with complex scattered beam patterns realized by using a frequency spectrum modulation system</a>. Optik 345 (2026). Спектральный подход для рельефных структур.</li>
+      <li><a href="https://doi.org/10.1364/BIOMED.2010.JMA12">V. Rotar et al. Holographic Screens in Photo-Thermo-Refractive Glass</a>. JMA12 (2010). Схемы для ФТР-стекла. Экспериментальные коэффициенты переноса из работы не заимствуются.</li>
+      <li><a href="https://www.coherent.com/resources/white-paper/components-and-accessories/Volume_Holographic_Spectral_Imaging.pdf">Volume holographic spectral imaging</a>. Раздел 2.1, слабая голограмма, формулы (2.1) и (2.2). Усреднение по направлениям выполнено в калькуляторе.</li>
+      <li><a href="https://www.rp-photonics.com/fluence.html">RP Photonics Encyclopedia. Fluence</a>. Энергия на единицу площади.</li>
+    </ol>
+  </div></details>
+</div>
+</div>
+</main>
+<footer><span>Павел Розанов</span><span>Лазерная физика и фотоника</span></footer>
+<script defer src="optics.js?v=1"></script><script defer src="draw.js?v=1"></script>
+<script defer src="main.js?v=1"></script><script defer src="../mobile.js?v=7"></script>
+</body></html>

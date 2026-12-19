@@ -4,6 +4,15 @@
 <title>Лабораторные калькуляторы · Rozanov Lab Tools</title><meta name="robots" content="noindex">
 <link rel="icon" href="/assets/brand/PR_05_cobalt.svg">
 <script src="./theme.js"></script><link rel="stylesheet" href="./lab.css?v=7">
+<style>
+@media(min-width:581px){
+ .card.diffuser{grid-column:1/-1;display:grid;grid-template-columns:minmax(210px,1.12fr) 1fr;gap:0 22px;align-items:center}
+ .diffuser .caption{grid-column:1/-1}
+ .card.diffuser .optic{grid-column:2;grid-row:2/4;margin:0;max-height:150px}
+ .diffuser h2{align-self:end;margin-top:12px}
+ .diffuser p{align-self:start;margin-bottom:12px}
+}
+</style>
 </head><body data-app="">
 <header><a class="brand" href="./"><svg aria-hidden="true" width="31" height="34" viewBox="0 0 250 275" fill="currentColor"><path d="M0 0 H160 C210 0 250 35 250 82 C250 129 210 163 160 163 H21 V275 H0 V143 H160 C199 143 229 116 229 82 C229 48 199 20 160 20 H0 Z"/><path d="M135 188 H163 L250 275 H223 Z"/></svg>Rozanov Lab Tools</a>
 <nav><button id="theme" aria-label="Сменить тему"></button></nav></header>
@@ -102,6 +111,24 @@
 </g>
 <circle cx="170" cy="87" r="4.2" fill="currentColor" stroke="var(--sheet)" stroke-width="1.5"/>
 </svg><h2>Запись решётки</h2><p>Углы зеркал для записи с призмами, через торец или по схеме Ллойда.</p></a>
+<a class="card diffuser" href="diffuser/"><div class="caption"><span>07 / Holographic Diffuser</span><b aria-hidden="true"></b></div>
+<svg class="optic" viewBox="0 0 340 142" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+<defs>
+ <linearGradient id="fan"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient>
+ <radialGradient id="spot"><stop stop-color="var(--teal)" stop-opacity=".8"/><stop offset=".45" stop-color="var(--teal)" stop-opacity=".35"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0"/></radialGradient>
+</defs>
+<path d="M12 61H99V81H12Z" fill="currentColor" fill-opacity=".09" stroke="none"/>
+<path d="M12 61H99 M12 81H99 M12 71H99" stroke-width="2.4" class="trace"/>
+<path d="M47 66L59 71L47 76Z" fill="currentColor" stroke="none"/>
+<path d="M110 67L276 11V131L110 75Z" fill="url(#fan)" stroke="none"/>
+<path d="M110 67L276 11 M110 75L276 131" stroke-width="2.4" class="trace"/>
+<path d="M110 68L276 27 M110 69L276 42 M110 70L276 57 M110 71H276 M110 72L276 85 M110 73L276 100 M110 74L276 115" stroke-opacity=".63"/>
+<path d="M100 19L110 24V123L100 118Z" fill="currentColor" stroke-width="2" fill-opacity=".16"/>
+<path d="M100 22L96 26L100 31L96 37L100 42L96 48L100 53L96 59L100 64L96 70L100 75L96 81L100 86L96 92L100 98L96 104L100 110L96 116L100 118"/>
+<ellipse cx="276" cy="71" rx="33" ry="60" fill="url(#spot)" stroke="var(--teal)" stroke-width="2"/>
+<ellipse cx="276" cy="71" rx="19" ry="34" stroke="var(--teal)" stroke-dasharray="4 4"/>
+<path d="M164 49Q175 71 164 93" stroke-width="2"/>
+</svg><h2>Диффузоры</h2><p>Угол рассеяния, пятно на экране и геометрия записи в ФТР-стекле.</p></a>
 </div></main>
 <footer><span>Павел Розанов</span><span>Лазерная физика и фотоника</span></footer>
 
