@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>А рот ты размял? · Блог Павла Розанова</title>
+<meta name="description" content="О подготовке к публичным выступлениям, пользе мычания и физике человеческого голоса. Пробная версия статьи.">
+<link rel="icon" href="/assets/brand/PR_05_cobalt.svg">
+<link rel="preload" href="/assets/fonts/cormorant/CormorantGaramond_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="Lora_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="reader.js"></script>
+<link rel="stylesheet" href="reader.css">
+<script src="voice.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9.25 9.25 0 1 0 11 11Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 1.8v2.3m0 15.8v2.3M1.8 12h2.3m15.8 0h2.3M4.8 4.8l1.6 1.6m11.2 11.2 1.6 1.6M6.4 17.6l-1.6 1.6M19.2 4.8l-1.6 1.6"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 4.7A1.7 1.7 0 0 1 7.7 3h8.6A1.7 1.7 0 0 1 18 4.7v16.1l-6-4.1-6 4.1Z"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 14V2m-4.5 4.5L12 2l4.5 4.5M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1.5a7 7 0 0 0 14 0V10m-7 9v3"/></symbol>
+<symbol id="headphones" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 14q0-2 2-2h2v9H5q-2 0-2-2ZM21 14q0-2-2-2h-2v9h2q2 0 2-2Z"/></symbol>
+</defs>
+</svg>
+<a href="#intro" class="skip">Перейти к тексту</a>
+<header>
+ <div class="bar">
+  <a class="brand" href="/" aria-label="Павел Розанов — на главную">
+   <svg width="30" height="33" viewBox="0 0 250 275" aria-hidden="true" fill="currentColor">
+    <path d="M0 0 H160 C210 0 250 35 250 82 C250 129 210 163 160 163 H21 V275 H0 V143 H160 C199 143 229 116 229 82 C229 48 199 20 160 20 H0 Z"/>
+    <path d="M135 188 H163 L250 275 H223 Z"/>
+   </svg>
+   <span>Павел Розанов</span>
+  </a>
+  <span class="crumb">Блог</span>
+  <div class="tools">
+   <button id="tocBtn" class="tool" aria-label="Содержание" aria-expanded="false" aria-controls="outline" title="Содержание"><svg class="i"><use href="#list"/></svg></button>
+   <button id="settingsBtn" aria-label="Оформление текста" aria-controls="settings" aria-expanded="false" title="Оформление текста"><span>Аа</span><b>Оформление</b></button>
+   <button id="themeBtn" class="tool" aria-label="Тёмная тема" title="Тёмная тема"><svg class="i"><use href="#moon"/></svg></button>
+   <span class="divide"></span>
+   <button id="markBtn" class="tool" aria-label="Закладка" aria-controls="marks" aria-expanded="false" title="Закладка"><svg class="i"><use href="#bookmark"/></svg></button>
+   <button id="shareBtn" class="tool" aria-label="Поделиться" title="Поделиться"><svg class="i"><use href="#share"/></svg></button>
+  </div>
+ </div>
+ <div id="progress"></div>
+</header>
+<main id="start">
+ <div class="hero">
+  <div class="headline">
+   <div class="category">Публичная речь</div>
+   <h1>А рот ты <span>размял?</span></h1>
+   <p class="deck">О подготовке к выступлениям, пользе мычания и физике человеческого голоса.</p>
+   <div class="meta"><span>Павел Розанов</span><em>·</em><svg class="i"><use href="#clock"/></svg><span id="duration">5 мин чтения</span><em>·</em>Черновик</div>
+  </div>
+  <img src="orator.webp" width="1536" height="1024" alt="Античный оратор и звуковая волна" fetchpriority="high">
+ </div>
+ <div class="layout">
+  <aside id="outline" aria-label="Содержание">
+   <div class="panelHead"><h2>Содержание</h2><button class="tool close" aria-label="Закрыть содержание"><svg class="i"><use href="#cross"/></svg></button></div>
+   <nav aria-label="Разделы статьи">
+    <a href="#intro" aria-current="location">Вместо вступления</a>
+    <a href="#experiment">Небольшой эксперимент</a>
+    <a href="#hamlet">Что ему Гекуба?</a>
+    <a href="#physics">Немного физики</a>
+    <a href="#warmup">Собственно, разминка</a>
+    <a href="#coffee">Можно ли выпить кофе?</a>
+    <a href="#result">И что в итоге?</a>
+    <a href="#sources">Источники</a>
+   </nav>
+   <div class="tocEnd"><a href="#start">Наверх <svg class="i"><use href="#up"/></svg></a><span id="pct">0%</span></div>
+  </aside>
+  <article aria-label="А рот ты размял?">
+   <section id="intro" aria-label="Вместо вступления">
+    <p>Мне довольно часто приходится что-то рассказывать. Выступать на конференциях, защищать проекты, давать интервью, проводить мероприятия. Иногда меня об этом даже просят.</p>
+    <p>И практически каждый раз подготовка к выступлению сводится к работе над его содержанием. Написать текст, подготовить презентацию, отрепетировать, уложиться в регламент. Последнее, кстати, отдельный вид искусства.</p>
+    <p>При этом я совершенно не уделяю внимания подготовке непосредственно того инструмента, с помощью которого мне предстоит выступать. Собственно, рта.</p>
+    <p>Немного странно, если задуматься. Перед пробежкой я разминаю ноги, перед тренировкой в зале разминаю соответствующие группы мышц. А перед часовым выступлением в лучшем случае выпиваю стакан воды.</p>
+    <p>Мне стало интересно, насколько полезны всевозможные артикуляционные гимнастики, которыми нас мучили ещё в детском саду. И самое главное, заметит ли кто-нибудь разницу?</p>
+   </section>
+   <section id="experiment">
+    <h2>Небольшой эксперимент</h2>
+    <p>Идея довольно простая. Дважды прочитать один и тот же текст с интервалом в десять минут. В промежутке размять речевой аппарат. А потом дать послушать обе записи человеку, который понятия не имеет, в каком порядке я их сделал.</p>
+    <p>В идеале этим человеком должны быть вы.</p>
+    <div class="lab" id="blind">
+     <div class="labTag"><svg class="i"><use href="#headphones"/></svg>Опыт 01</div>
+     <h3>Слышите разницу?</h3>
+     <p id="fileHint">Для пробы выберите два своих аудиофайла. Браузер перемешает их для слушателя. Записи останутся на устройстве.</p>
+     <div id="pick">
+      <label>До разминки<input type="file" accept="audio/*,.m4a,.mp3,.wav" id="before"></label>
+      <label>После разминки<input type="file" accept="audio/*,.m4a,.mp3,.wav" id="after"></label>
+      <button class="primary" id="mix" disabled>Перемешать записи</button>
+     </div>
+     <form hidden id="vote">
+      <div class="track">А <audio controls preload="metadata" aria-label="Запись А"></audio></div>
+      <div class="track">Б <audio controls preload="metadata" aria-label="Запись Б"></audio></div>
+      <fieldset><legend>Какой голос приятнее слушать?</legend>
+       <label><input required name="best" type="radio" value="А"> А</label><label><input name="best" type="radio" value="Б"> Б</label><label><input name="best" type="radio" value="same"> Не слышу разницы</label>
+      </fieldset>
+      <fieldset><legend>Какая запись сделана после разминки?</legend>
+       <label><input required name="guess" type="radio" value="А"> А</label><label><input name="guess" type="radio" value="Б"> Б</label><label><input name="guess" type="radio" value="same"> Не знаю</label>
+      </fieldset>
+      <button class="primary">Показать ответ</button>
+     </form>
+     <p id="response" role="status" hidden></p>
+     <button hidden id="restart" class="textBtn">Выбрать другие записи</button>
+    </div>
+    <p>Кстати, пока я думал, какой бы текст для этого выбрать, выяснилось, что итальянские учёные в своё время решили воспользоваться услугами Шекспира.</p>
+   </section>
+   <section id="hamlet">
+    <h2>Что ему Гекуба?</h2>
+    <p>Двадцать семь профессиональных театральных актёров попросили прочитать отрывок из «Гамлета». Четыре раза. За день до спектакля, непосредственно перед голосовой разминкой, после неё и после самого спектакля.</p>
+    <p>Причём актёров просили представить, что они выступают перед аудиторией в четыреста человек. Для последующего анализа из всего монолога исследователи выбрали одну фразу.</p>
+    <blockquote>Что он Гекубе? Что ему Гекуба?</blockquote>
+    <p>Самим актёрам об этом, разумеется, не сообщили.</p>
+    <p>Записи в случайном порядке дали послушать пяти специалистам, в том числе двум фониатрам. Их попросили оценить качество голоса. Параллельно провели акустический анализ. <a class="cite" href="#ref1">[1]</a></p>
+    <p>После десяти минут упражнений сами актёры отмечали, что им стало комфортнее говорить, голос стал звучнее, яснее и мощнее. А вот в оценках экспертов и результатах акустического анализа статистически значимой разницы не обнаружили.</p>
+    <p>Здесь можно было бы довольно эффектно закончить статью, объявив разминку очередным проявлением эффекта плацебо. Правда, для такого вывода оснований у нас маловато.</p>
+    <p>Предположим, до разминки и после неё актёр действительно звучит абсолютно одинаково. Но во втором случае для достижения того же результата ему требуется меньше усилий.</p>
+    <p>Разве этого недостаточно? Особенно если впереди ещё два часа спектакля.</p>
+   </section>
+   <section id="physics">
+    <h2>Немного физики</h2>
+    <p>Ну куда же без неё.</p>
+    <p>Человеческий голосовой аппарат представляет собой довольно интересную автоколебательную систему. Воздух, поступающий из лёгких, обеспечивает энергией колебания голосовых складок. Возникающая звуковая волна распространяется по речевому тракту, геометрия которого определяет его резонансные свойства.</p>
+    <p>Причём геометрию этого резонатора мы умеем довольно оперативно менять.</p>
+    <p>Протяните «а», а затем, стараясь сохранить высоту голоса, последовательно перейдите к «о» и «у». Посмотрите, как при этом меняется спектр звука.</p>
+    <div class="lab" id="spectrum">
+     <div class="labTag"><svg class="i"><use href="#mic"/></svg>Опыт 02</div>
+     <h3>Спектр вашего голоса</h3>
+     <p>Разрешите доступ к микрофону и протяните гласную. Звук обрабатывается в браузере без записи и отправки на сервер.</p>
+     <div class="seg viz" role="group" aria-label="Вид графика">
+      <button id="spectrumMode" aria-pressed="true">Спектр</button>
+      <button id="historyMode" aria-pressed="false">Спектрограмма</button>
+     </div>
+     <div class="chart"><canvas id="graph" aria-label="Спектр голоса до 5 килогерц"></canvas>
+      <div class="ticks" id="hz"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 кГц</span></div>
+     </div>
+     <div id="historyCaption" hidden>По вертикали — частота от 0 до 5 кГц. Справа — текущий момент. Чем ярче цвет, тем сильнее составляющая.</div>
+     <div class="readout"><span>Основной тон</span><b id="pitch">— Гц</b></div>
+     <div class="actions"><button id="micBtn" class="primary">Включить микрофон</button><button id="hold" class="secondary" hidden>Заморозить</button><button id="overlay" class="secondary" hidden>Запомнить спектр</button><button id="clear" class="textBtn" hidden>Убрать сравнение</button></div>
+     <p role="status" id="micStatus" hidden></p>
+    </div>
+    <p>Если всё получилось, основная частота вашего голоса осталась примерно той же. А вот соотношение амплитуд гармоник изменилось весьма существенно. Именно поэтому вы способны различать гласные даже в исполнении человека, который категорически не умеет петь.</p>
+    <p>И здесь начинается особенно интересная часть. Речевой тракт способен влиять и на сам процесс генерации звука. Меняя его акустическое сопротивление, мы меняем условия, в которых колеблются голосовые складки. <a class="cite" href="#ref2">[2]</a></p>
+    <p>Отсюда и целая группа упражнений с частично закрытым речевым трактом. К ним относятся мычание, вибрация губ, произнесение звуков через трубочку.</p>
+    <p>В общем, если однажды вы застанете меня в лаборатории мычащим в стакан с водой, имейте в виду, что происходящему существует вполне научное объяснение.</p>
+   </section>
+   <section id="warmup">
+    <h2>Собственно, разминка</h2>
+    <p>Из всего многообразия упражнений я выбрал несколько, на которые у меня хватит минут пяти. Желательно найти помещение, в котором вас никто не увидит. В первую очередь из соображений репутационного характера.</p>
+    <p>Оговорюсь, что пять минут я выделил исключительно из соображений удобства. Оптимальную продолжительность разминки для здорового голоса ещё предстоит выяснить. При боли или осиплости упражнения лучше отложить. <a class="cite" href="#ref3">[3]</a> <a class="cite" href="#ref4">[4]</a></p>
+    <h3>Челюсть и язык</h3>
+    <p>Расслабляем плечи. Несколько раз медленно открываем и закрываем рот. Поочерёдно касаемся языком правой и левой щеки изнутри. Не усердствуем.</p>
+    <h3>Губы</h3>
+    <p>Вспоминаем, как в детстве изображали работающий двигатель автомобиля.</p>
+    <blockquote>Бр-р-р-р-р.</blockquote>
+    <p>Сначала без голоса, затем с голосом. Губы должны свободно вибрировать под действием выдыхаемого воздуха. <a class="cite" href="#ref5">[5]</a></p>
+    <h3>Голос</h3>
+    <p>Мычим. На удобной высоте, без напряжения. Затем, сохраняя ощущение лёгкой вибрации на губах, пробуем добавить гласные. <a class="cite" href="#ref6">[6]</a></p>
+    <p>М-м-ма. М-м-мо. М-м-му. М-м-мэ. М-м-мы.</p>
+    <h3>Артикуляция</h3>
+    <p>Медленно произносим «па-та-ка». Сначала работаем губами, затем передней частью языка, потом задней. А теперь «ба-да-га». И так несколько раз, стараясь не сбиться с ритма.</p>
+    <h3>Скороговорки</h3>
+    <p>Мне всегда казалось несколько парадоксальным, что для того, чтобы научиться говорить понятно, человеку предлагают как можно быстрее произнести предложение, которое он и прочитать-то с первого раза не всегда способен.</p>
+    <p>Поэтому для начала предлагаю вообще забыть о скорости. А для коллег я придумал несколько специализированных скороговорок.</p>
+    <ul>
+     <li>Три спектрометра сняли три спектра с трёх сторон стекла.</li>
+     <li>Пётр правил профиль пучка, пока Павел проверял положение призмы.</li>
+     <li>Саша сдвинул щель, а ширина щели осталась прежней.</li>
+    </ul>
+    <p>Последняя, на мой взгляд, вполне могла бы попасть в лабораторный практикум по общей физике.</p>
+   </section>
+   <section id="coffee">
+    <h2>Можно ли выпить кофе?</h2>
+    <p>Вопрос, который лично меня волновал едва ли не больше всех остальных.</p>
+    <p>В интернете довольно легко найти внушительные списки продуктов, от которых рекомендуется отказаться перед публичным выступлением. Кофе, молоко, шоколад, цитрусовые, орехи, газированные напитки и так далее.</p>
+    <p>В какой-то момент начинаешь подозревать, что наиболее подготовленным к публичному выступлению человеком является человек голодный.</p>
+    <h3>Кофе</h3>
+    <p>В 2023 году в журнале <i>Journal of Voice</i> вышел систематический обзор исследований влияния кофеина на голос. В пяти работах, которые вошли в обзор, ухудшения измеренных параметров голоса не обнаружили. Авторы, впрочем, отметили, что для уверенных выводов данных маловато. <a class="cite" href="#ref7">[7]</a></p>
+    <p>Свой утренний кофе я пока оставлю.</p>
+    <h3>Молоко</h3>
+    <p>Считается, что молоко способствует повышенному образованию слизи, которая мешает нормально говорить. В 1993 году исследователи решили проверить, какие ощущения вызывает молоко. Одной группе участников давали коровье молоко, другой — специально подобранный соевый напиток со схожими вкусовыми свойствами.</p>
+    <p>Участники действительно отмечали появление ощущения плёнки в горле и повышение вязкости слюны.</p>
+    <p>В обеих группах. <a class="cite" href="#ref8">[8]</a></p>
+    <h3>Мёд</h3>
+    <p>Здесь мне особенно нравится анатомическая сторона вопроса. Довольно часто можно услышать рекомендацию выпить перед выступлением чай с мёдом, чтобы смазать голосовые связки.</p>
+    <p>Однако при нормальном глотании содержимое вашего стакана попадает в пищевод, а голосовые складки расположены в гортани. Если вам удалось непосредственно смазать их мёдом, вероятно, что-то пошло не так.</p>
+    <h3>Вода</h3>
+    <p>А вот с водой всё несколько прозаичнее. Обезвоживание действительно способно негативно влиять на характеристики голоса. Поэтому пить воду имеет смысл в течение всего дня. <a class="cite" href="#ref9">[9]</a></p>
+    <p>Стакан воды перед выступлением я тоже оставлю.</p>
+   </section>
+   <section id="result">
+    <h2>И что в итоге?</h2>
+    <p>Больше всего меня теперь интересует, совпадёт ли запись, которую выберут слушатели, с той, которую мне было проще сделать.</p>
+    <p>Есть, правда, одна проблема. Когда я читаю текст второй раз, я уже знаю, на каком слове споткнулся в первый. Поэтому в другой день стоит повторить опыт, потратив те же десять минут на то, чтобы спокойно посидеть и помолчать.</p>
+    <p>Судя по тому, сколько мне приходится говорить, это упражнение может оказаться самым сложным.</p>
+   </section>
+   <section id="sources">
+    <h2>Источники</h2>
+    <ol>
+     <li id="ref1"><a href="https://pubmed.ncbi.nlm.nih.gov/32943283/">Di Natale et al. Разминка и самооценка качества голоса у актёров</a></li>
+     <li id="ref2"><a href="https://pubmed.ncbi.nlm.nih.gov/16671856/">Titze. Физические основы упражнений с частично закрытым речевым трактом</a></li>
+     <li id="ref3"><a href="https://pubmed.ncbi.nlm.nih.gov/35400555/">Oliveira et al. Обзор исследований тренировки здорового голоса</a></li>
+     <li id="ref4"><a href="https://www.nidcd.nih.gov/health/taking-care-your-voice">NIDCD. Как беречь голос</a></li>
+     <li id="ref5"><a href="https://www.cuh.nhs.uk/patient-information/lip-trills-exercises/">Cambridge University Hospitals. Вибрация губ</a></li>
+     <li id="ref6"><a href="https://www.cuh.nhs.uk/patient-information/humming-exercises/">Cambridge University Hospitals. Упражнения на звук «м»</a></li>
+     <li id="ref7"><a href="https://pubmed.ncbi.nlm.nih.gov/33752928/">Georgalas et al. Кофеин и голос</a></li>
+     <li id="ref8"><a href="https://pubmed.ncbi.nlm.nih.gov/8452378/">Pinnock, Arney. Сравнение коровьего молока и соевого напитка</a></li>
+     <li id="ref9"><a href="https://pubmed.ncbi.nlm.nih.gov/29122414/">Alves et al. Водный баланс и качество голоса</a></li>
+    </ol>
+   </section>
+   <footer><a href="/">Павел Розанов</a><a href="#start">К началу статьи <svg class="i"><use href="#up"/></svg></a></footer>
+  </article>
+ </div>
+</main>
+<div id="settings" class="panel" role="region" aria-label="Оформление текста" hidden>
+ <div class="panelHead"><h2>Оформление</h2><button aria-label="Закрыть оформление" class="tool close"><svg class="i"><use href="#cross"/></svg></button></div>
+ <div class="options">
+  <div class="group"><div class="caption">Тема</div>
+   <div class="seg themes" data-key="theme" role="group" aria-label="Тема">
+    <button data-val="auto">Авто</button><button data-val="light">Светлая</button><button data-val="paper">Бумага</button><button data-val="dark">Ночь</button>
+   </div>
+  </div>
+  <div class="group"><div class="caption">Шрифт</div>
+   <div class="seg faces" data-key="font" role="group" aria-label="Шрифт">
+    <button data-val="lora">Lora</button><button data-val="classic">Georgia</button><button data-val="manrope">Manrope</button><button data-val="system">Системный</button>
+   </div>
+  </div>
+  <div class="group compact"><label class="caption" for="size">Размер</label><div class="slider"><button id="smaller" aria-label="Уменьшить шрифт">А</button><input id="size" type="range" min="16" max="30" step="1"><button id="bigger" aria-label="Увеличить шрифт">А</button></div><output for="size" id="sizeNum"></output></div>
+  <div class="group compact"><label class="caption" for="line">Интервал</label><div class="slider pad"><input id="line" type="range" min="135" max="210" step="5"></div><output for="line" id="lineNum"></output></div>
+  <div class="group" id="measure"><div class="caption">Ширина строки</div>
+   <div class="seg" data-key="width" role="group" aria-label="Ширина строки"><button data-val="slim">Узкая</button><button data-val="normal">Средняя</button><button data-val="wide">Широкая</button></div>
+  </div>
+  <div class="group"><div class="caption">Стиль текста</div>
+   <div class="seg" data-key="style" role="group" aria-label="Стиль текста"><button data-val="mag">Журнал</button><button data-val="book">Книга</button><button data-val="plain">Простой</button></div>
+  </div>
+  <label class="row"><input type="checkbox" id="focusMode">Скрыть иллюстрацию и боковую колонку</label>
+ </div>
+ <div class="bottom"><button class="textBtn" id="reset">Сбросить</button><button class="primary close">Готово</button></div>
+</div>
+<div class="panel" id="marks" role="region" aria-label="Закладка" hidden>
+ <div class="panelHead"><h2>Закладка</h2><button class="tool close" aria-label="Закрыть закладку"><svg class="i"><use href="#cross"/></svg></button></div>
+ <p id="markInfo"></p><button class="primary" id="gotoMark">Перейти</button><button class="secondary" id="newMark">Сохранить это место</button><button class="textBtn" id="removeMark">Удалить</button>
+</div>
+<div id="resume" hidden><button class="textBtn" id="continue">Продолжить чтение</button><button class="tool close" aria-label="Закрыть"><svg class="i"><use href="#cross"/></svg></button></div>
+<div id="toast" role="status"></div>
+</body>
+</html>
