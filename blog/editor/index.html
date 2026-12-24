@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-src 'self' about:; script-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-src 'self' about:; script-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Редактор · Павел Розанов</title>
 <link rel="icon" href="/assets/brand/PR_05_cobalt.svg">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="editor.js"></script>
+<link rel="stylesheet" href="style.css?v=pub1">
+<script type="module" src="editor.js?v=pub1"></script>
 </head>
 <body>
 <header>
@@ -19,18 +19,20 @@
  <div class="grow"></div>
  <button id="theme" data-icon="moon" title="Сменить тему" aria-label="Сменить тему"></button>
  <button inert id="preview" data-icon="eye" class="pill" aria-label="Предпросмотр"><span>Просмотр</span></button>
- <button inert id="export" data-icon="share" class="pill blue">Экспорт</button>
+ <button inert id="publish" data-icon="share" class="pill blue">Опубликовать</button>
 </header>
 <div id="shade"></div>
 <aside inert>
  <div class="asidehead"><h2>Статьи</h2><button data-icon="plus" class="soft" id="new" title="Новая статья">Создать</button></div>
  <div id="docs"></div>
+ <button id="online" data-icon="globe">На сайте</button>
  <button id="import" data-icon="upload">Открыть файл</button>
  <input id="loadfile" type="file" accept=".html,.htm,text/html" hidden>
  <hr>
  <h2>В статье</h2>
  <nav id="outline" aria-label="Разделы статьи"></nav>
  <div class="grow"></div>
+ <button id="export" data-icon="download">Экспорт HTML</button>
  <div class="local"><span data-icon="drive"></span>Черновики в этом браузере</div>
 </aside>
 <main inert>
@@ -50,6 +52,7 @@
   <button data-cmd="img" data-icon="photo" title="Изображение"></button>
   <button data-cmd="insert" data-icon="plus" class="insert" title="Вставить блок">Вставить</button>
  </div>
+ <div id="notice" hidden></div>
  <div class="paper">
   <div class="intro">
    <div class="headings">
@@ -63,12 +66,12 @@
  </div>
  <div class="statusbar"><span id="counts"></span><button id="options" data-icon="more">Статья</button></div>
 </main>
-<dialog id="modal">
+<dialog id="modal" aria-labelledby="modalTitle">
  <div class="top"><h2 id="modalTitle"></h2><button data-icon="x" title="Закрыть" class="close"></button></div>
- <div id="content"></div>
+ <div id="content" aria-live="polite"></div>
 </dialog>
 <dialog id="view">
- <div class="top"><button class="close" data-icon="back">К тексту</button><div class="grow"></div><button id="desk" data-icon="desktop" title="Компьютер" aria-pressed="true"></button><button id="mobile" data-icon="mobile" title="Телефон" aria-pressed="false"></button></div>
+ <div class="top"><button class="close" data-icon="back">К тексту</button><div class="grow"></div><button id="desk" data-icon="desktop" title="Компьютер" aria-pressed="true"></button><button id="mobile" data-icon="mobile" title="Телефон" aria-pressed="false"></button><button id="publishPreview" data-icon="share" class="pill blue">Опубликовать</button></div>
  <iframe title="Предпросмотр статьи" id="frame" allow="microphone 'self'"></iframe>
 </dialog>
 <input type="file" id="picture" accept="image/png,image/jpeg,image/webp" hidden>

@@ -1,9 +1,12 @@
+import * as github from './github.js?v=pub1';
 import {Editor,StarterKit,TNode,Mark,Extension} from './tiptap.js';
 
 const $=id=>document.getElementById(id);
 const q=sel=>document.querySelector(sel);
 const all=sel=>[...document.querySelectorAll(sel)];
 const icons={
+ globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3Q4 12 12 21Q20 12 12 3',
+ download:'M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5',
  panel:'M3 4h18v16H3z M9 4v16',moon:'M21 14A9 9 0 0 1 10 3a9.25 9.25 0 1 0 11 11Z',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
  eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
@@ -58,12 +61,15 @@ function toast(message){
  timeout=setTimeout(()=>$('message').textContent='',3500);
 }
 const modal=$('modal'),box=$('content');
+let writing=false;
+modal.addEventListener('cancel',e=>{if(writing)e.preventDefault()});
+modal.addEventListener('close',()=>{if(!modal.open)box.replaceChildren()});
 function dialog(title,comment){
  $('modalTitle').textContent=title;box.replaceChildren();
  if(comment)box.append(el('p',comment));
  if(!modal.open)modal.showModal();
 }
-const close=()=>modal.close();
+const close=()=>{if(!writing)modal.close()};
 all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)close()};
 function action(label,fn,ico,cls='row',parent=box){
@@ -114,6 +120,7 @@ function readArticle(source,path=''){
  if(!a||!find('.hero h1')||!a.querySelector('section'))throw Error('Выберите HTML-файл статьи из читалки.');
  const d=empty();
  d.breaks=find('template#wordBreaks')?.content.textContent||'';
+ d.published=!!path&&!find('meta[name=robots][content*="noindex"]');
  d.path=path;d.title=text(find('.hero h1'));d.subtitle=text(find('.hero .deck'));d.topic=a.dataset.topic??text(find('.hero .category'));
  const kind=a.dataset.kind;if(kinds.includes(kind))d.kind=kind;
  const photo=find('.hero img'),src=photo?.getAttribute('src');
@@ -172,7 +179,7 @@ function put(record,prev){
   let conflict=false;
   req.onsuccess=()=>{
     conflict=(req.result?.updated||0)!==prev;
-    if(conflict){record.id=uuid();record.path=''}
+    if(conflict){record.id=uuid();record.path='';record.sha='';record.published=false}
     store.put(record);
   };
   tx.oncomplete=()=>ok(conflict);tx.onabort=()=>no(tx.error);
@@ -189,7 +196,7 @@ function flush(){
    try{
     const fork=await put(rec,active.updated);
     if(fork){
-      active.id=rec.id;active.path='';preference('active',rec.id);
+      active.id=rec.id;active.path='';active.sha='';active.published=false;showNotice();preference('active',rec.id);
       toast('Статья изменилась в другой вкладке. Ваши правки сохранены в копии.');
     }
     active.updated=rec.updated;
@@ -201,6 +208,10 @@ function flush(){
 }
 let saveTimer;
 function changed(){
+ if(!opening&&active)active.modified=true;
+ markDirty();
+}
+function markDirty(){
  if(opening)return;
  serial++;dirty=true;status('Сохраняю…');
  clearTimeout(saveTimer);saveTimer=setTimeout(flush,350);
@@ -210,7 +221,7 @@ function renderDocs(){
  $('docs').replaceChildren();
  for(const d of docs){
    const b=action('',async()=>{if(d.id!==active.id)await switchTo(d);if(small.matches)fold(true)},'file','doc'+(d===active?' active':''),$('docs'));
-   const s=el('span');s.append(el('b',d.title||'Без названия'),el('small',d.kind+' · '+(d.updated?new Date(d.updated).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'Черновик')));
+   const s=el('span');s.append(el('b',d.title||'Без названия'),el('small',d.kind+' · '+(d.published?(d.modified?'Есть правки':'Опубликовано'):d.updated?new Date(d.updated).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'Черновик')));
    b.append(s);
  }
 }
@@ -261,12 +272,13 @@ async function switchTo(d,create=false){
  opening=false;preference('active',d.id);resizeTitles();main.scrollTop=0;renderDocs();updateOutline();toolbar();
  if(small.matches)fold(true);
  status(db?'Сохранено':'В памяти вкладки',db?'ok':'error');
- if(create){changed();await flush()}
+ showNotice();
+ if(create){markDirty();await flush()}
 }
 for(const key of fields)$(key).oninput=()=>{resizeTitles();changed()};
 $('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('subtitle').focus()}};
 $('subtitle').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();editor.commands.focus('start')}};
-window.addEventListener('beforeunload',e=>{if(dirty){flush();e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(dirty||writing){flush();e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 $('new').onclick=async()=>{await switchTo(empty(),true);$('title').focus()};
 $('import').onclick=()=>$('loadfile').click();
@@ -360,14 +372,19 @@ document.addEventListener('keydown',async e=>{
 async function fetchArticle(){
  const r=await fetch('/blog/reader/',{cache:'no-store'});
  if(!r.ok)throw Error('Не удалось открыть статью.');
- return readArticle(await r.text(),'reader/index.html');
+ const html=await r.text();
+ return {...readArticle(html,'reader/index.html'),sha:await github.version(html)};
 }
 $('options').onclick=()=>{
  dialog('Статья');
- action('Создать копию',async()=>{close();await flush();await switchTo({...active,id:uuid(),title:$('title').value+' — копия',path:'',updated:0},true)},'copy');
- action('Открыть версию с сайта отдельной копией',async()=>{
-   try{const d=await fetchArticle();close();await switchTo(d,true)}catch{fail('Страница временно недоступна.')}
- },'file');
+ action('Создать копию',async()=>{close();await flush();await switchTo({...active,id:uuid(),title:$('title').value+' — копия',path:'',sha:'',published:false,updated:0},true)},'copy');
+ if(active.path){
+  external('Открыть страницу ↗',github.address(active.path),'row');
+  action('Открыть версию с сайта отдельной копией',()=>openOnline(active.path),'globe');
+  action('Сравнить с версией на сайте',()=>compareOnline(),'list');
+ }
+ action('Экспорт HTML',()=>$('export').onclick(),'download');
+ if(github.connected())action('Отключить GitHub',()=>{github.disconnect();close();toast('Токен удалён из памяти вкладки')},'x');
  action('Удалить местный черновик',()=>{
    dialog('Удалить черновик?','Удалится только копия в этом браузере. Статья на сайте останется без изменений.');
    action('Удалить',async()=>{
@@ -387,6 +404,8 @@ $('options').onclick=()=>{
 
 // Compile the editor schema into a copy of the reader. Never execute an imported page.
 function compose(preview=false,asFinal=false){
+ if(/github_pat_[a-z0-9_]{12,}/i.test(editor.getHTML()+fields.map(k=>$(k).value).join(' ')+active.alt))
+   throw Error('В статье найден текст, похожий на токен GitHub. Удалите его перед продолжением.');
  const doc=new DOMParser().parseFromString(paper.shell,'text/html');
  const find=s=>doc.querySelector(s), art=find('article'),foot=find('footer'),nav=find('nav');
  const title=$('title').value.trim()||'Без названия',deck=$('subtitle').value.trim(),kind=$('kind').value;
@@ -428,6 +447,10 @@ function compose(preview=false,asFinal=false){
      const id=node.id||(text(node).toLowerCase()==='источники'?'sources':'');
      node.removeAttribute('id');add(id,text(node)||'Новый раздел');
    }else if(!section)add('intro','Вместо вступления');
+   if(node.matches('h3')&&text(node)==='Скороговорки'&&!used.has('tongue-twisters')){
+     node.id='tongue-twisters';used.add(node.id);
+     node.style.scrollMarginTop='calc(var(--bar) + 22px)';
+   }
    if(node.dataset.lab){
      const key=node.dataset.lab;
      if(!Object.hasOwn(labels,key)||labs.has(key))throw Error('В статье должен быть только один блок каждого опыта.');
@@ -451,7 +474,7 @@ function compose(preview=false,asFinal=false){
 }
 $('preview').onclick=()=>{
  try{
-   $('frame').srcdoc=compose(true);$('view').showModal();
+   $('frame').srcdoc=compose(true,true);$('view').showModal();
  }catch(e){toast(e.message)}
 };
 $('view').onclose=()=>{$('frame').removeAttribute('srcdoc')};
@@ -486,11 +509,11 @@ $('export').onclick=()=>{
   return compose(false,final.checked);
  };
  action('Скачать HTML',()=>{try{download(make(),path.value.split('/').pop())}catch(e){fail(e.message)}},'upload','pill blue',line);
- action('На GitHub',async()=>{
+ action('Вручную через GitHub',async()=>{
    let body;
    try{body=make()}catch(e){return fail(e.message)}
    const file=path.value;
-   const editing=file==='reader/index.html';
+   const editing=file===active.path;
    const root='https://github.com/pawelroza/pawelroza.github.io/';
    let copied=false;
    try{await navigator.clipboard.writeText(body);copied=true}catch{}
@@ -504,6 +527,327 @@ $('export').onclick=()=>{
  },'share','pill',line);
  box.append(el('p','Для публикации нужен доступ к репозиторию. Стили и шрифты загружаются с pavelrozanov.com.','help'));
 };
+// Article publishing. Drafts remain in IndexedDB and never include the credential.
+const readerPath='reader/index.html';
+function external(label,url,cls='textlink',parent=box){
+ const a=el('a',label,cls);
+ a.href=url;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);return a;
+}
+function showNotice(){
+ for(const button of [$('publish'),$('publishPreview')]){
+   button.lastChild.textContent=active?.published?'Обновить':'Опубликовать';
+ }
+ const bar=$('notice');
+ bar.replaceChildren();bar.hidden=true;
+ if(!active?.path||!github.validPath(active.path))return;
+ const doc=active,path=doc.path,sha=doc.sha;
+ function notify(message){
+  if(active!==doc||doc.sha!==sha||doc.path!==path)return;
+  bar.replaceChildren(el('span',message));
+  action('Сравнить',compareOnline,null,'soft',bar);
+  const x=action('',()=>bar.hidden=true,'x','',bar);x.setAttribute('aria-label','Скрыть');
+  bar.hidden=false;
+ }
+ if(!sha)return notify('Это черновик из прежней версии редактора. Проверьте, что изменилось на сайте.');
+ // Check the served page only. A deployment can lag behind a successful commit.
+ if(doc.sentAt&&Date.now()-doc.sentAt<180000)return;
+ fetch(new URL(github.address(path)).pathname,{cache:'no-store'}).then(async r=>{
+   if(r.ok&&await github.version(await r.text())!==sha)notify('На сайте другая версия. Ваш черновик сохранён отдельно.');
+ }).catch(()=>{});
+}
+function busyLine(message){
+ const line=el('p',message,'help');line.setAttribute('role','status');box.append(line);return line;
+}
+async function openOnline(path){
+ dialog('Загрузка статьи');
+ const pending=busyLine('Открываем последнюю версию…');
+ try{
+  const {html,sha}=await github.remote(path);
+  const doc=readArticle(html,path);doc.sha=sha;
+  if(!pending.isConnected||!modal.open)return;
+  close();await switchTo(doc,true);
+  toast('Версия с сайта открыта отдельной копией');
+ }catch(e){if(pending.isConnected){pending.remove();fail(e.message);action('Повторить',()=>openOnline(path))}}
+}
+$('online').onclick=async()=>{
+ dialog('На сайте','Откройте свежую версию отдельной копией. Локальные правки сохранятся.');
+ const line=busyLine('Получаем список…');
+ try{
+  const items=await github.catalog();
+  if(!line.isConnected||!modal.open)return;
+  line.remove();
+  for(const {path,sha} of items){
+   const current=docs.find(d=>d.path===path&&d.sha===sha&&!d.modified);
+   const name=current?.title||(path===readerPath?'А рот ты размял?':path.replace(/(\/index)?\.html$/,'').replace(/-/g,' '));
+   const b=action('',()=>openOnline(path),'file','row');
+   const label=el('span');label.append(el('b',name),el('small',new URL(github.address(path)).pathname));b.append(label);
+  }
+  if(!items.length)box.append(el('p','Статей пока нет.'));
+ }catch(e){
+  if(!line.isConnected)return;
+  line.remove();fail(e.message);action('Повторить',()=> $('online').onclick());
+ }
+};
+
+function differences(online,local,parent=box){
+ function lines(html){
+  const root=el('template');root.innerHTML=html;
+  const nodes=[...root.content.querySelectorAll('.hero h1,.hero .deck,.hero .category,article section > *')];
+  return nodes.flatMap(n=>{
+   if(n.matches('img'))return ['[Изображение]'];
+   if(n.matches('.lab'))return [labels[n.id]||'Интерактивный блок'];
+   if(n.matches('ul,ol'))return [...n.children].map(text);
+   return [text(n)];
+  }).filter(Boolean);
+ }
+ const a=lines(online),b=lines(local);
+ function missing(a,b){
+  const remain=new Map();
+  for(const line of b)remain.set(line,(remain.get(line)||0)+1);
+  return a.filter(line=>{
+    if(!remain.get(line))return true;
+    remain.set(line,remain.get(line)-1);return false;
+  });
+ }
+ const diff=el('div','','diff');
+ for(const [title,values] of [['Только на сайте',missing(a,b)],['Только в черновике',missing(b,a)]]){
+  if(!values.length)continue;
+  diff.append(el('b',title));
+  for(const value of values)diff.append(el('p',value));
+ }
+ if(!diff.children.length)diff.append(el('p','Различий в тексте абзацев не найдено.'));
+ parent.append(diff,el('p','Сравнение учитывает текст абзацев. Проверьте отдельно порядок, оформление, ссылки и картинки.','help'));
+}
+async function compareOnline(){
+ dialog('Сравнение версий');
+ const pending=busyLine('Проверяем статью…');
+ try{
+  const latest=await github.remote(active.path);
+  if(!pending.isConnected||!modal.open)return;
+  const local=compose();pending.remove();
+  differences(latest.html,local);
+  // Offer a narrow migration for the placeholder in early copies of the voice article.
+  const source=el('template');source.innerHTML=latest.html;
+  const items=[...source.content.querySelectorAll('#tongue-twisters ~ ul:first-of-type > li')].map(text);
+  let start=null,end=null;
+  editor.state.doc.forEach((node,pos)=>{
+   if(node.type.name==='blockquote'&&node.textContent.trim()==='СЮДА ВСТАВИТЬ СКОРОГОВОРКИ'){
+    start=pos;end=pos+node.nodeSize;
+   }
+  });
+  if(active.path===readerPath&&items.length&&start!==null){
+   action('Заменить заглушку скороговорками с сайта',()=>{
+    const list={type:'bulletList',content:items.map(item=>({type:'listItem',content:[
+     {type:'paragraph',content:[{type:'text',text:item}]}
+    ]}))};
+    close();editor.chain().focus().insertContentAt({from:start,to:end},list).run();
+    toast('Скороговорки добавлены в черновик');
+   },'plus','row');
+  }
+  external('Открыть страницу',github.address(active.path));
+  action('Открыть свежую копию',()=>openOnline(active.path),'file','row');
+  action('К черновику',close,'back','row');
+ }catch(e){if(pending.isConnected){pending.remove();fail(e.message)}}
+}
+function connect(parent){
+ const wrap=el('div','','connect');parent.append(wrap);
+ if(github.connected()){
+  wrap.append(el('span','GitHub подключён в этой вкладке'));
+  action('Отключить',()=>{github.disconnect();wrap.remove();connect(parent)},null,'textlink',wrap);
+  return;
+ }
+ const label=el('label','Токен GitHub');
+ const input=el('input');input.type='password';input.autocomplete='off';input.spellcheck=false;input.autocapitalize='none';
+ input.id='accessKey';input.placeholder='github_pat_…';label.append(input);wrap.append(label);
+ const help=el('details');help.append(el('summary','Как получить токен?'));
+ help.append(el('p','На GitHub выберите Only select repositories → pawelroza.github.io. В разделе Repository permissions проверьте Contents → Read and write. Нажмите Generate token и вставьте его в поле выше.'));
+ external('Создать токен на GitHub ↗','https://github.com/settings/personal-access-tokens/new?name=Pavel+Rozanov+Blog&target_name=pawelroza&expires_in=30&contents=write','textlink',help);
+ wrap.append(help,el('p','Токен отправляется только в GitHub и хранится в памяти вкладки до перезагрузки.','help'));
+}
+function result(path,sha,saved){
+ dialog('Изменения отправлены');
+ const state=busyLine('GitHub принял статью. Ждём обновления страницы…');
+ const url=github.address(path);
+ const link=external(url.replace('https://',''),url,'url');
+ const actions=el('div','','actions');box.append(actions);
+ action('Скопировать ссылку',async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(url);b.textContent='Скопировано'}catch{
+   const range=document.createRange();range.selectNodeContents(link);
+   getSelection().removeAllRanges();getSelection().addRange(range);
+   b.textContent='Скопируйте выделенную ссылку';
+  }
+ },'copy','pill blue',actions);
+ action('Готово',close,null,'pill',actions);
+ if(!saved)fail('Статья отправлена, но обновить местный черновик не удалось. Скачайте его в HTML.');
+ let attempts=0;
+ async function check(){
+  if(!state.isConnected||!modal.open)return;
+  try{
+   const r=await fetch(new URL(url).pathname,{cache:'no-store'});
+   if(r.ok&&await github.version(await r.text())===sha){
+    if(!state.isConnected||!modal.open)return;
+    $('modalTitle').textContent='Статья опубликована';
+    state.textContent='Страница обновилась. Ссылкой можно делиться.';return;
+   }
+  }catch{}
+  if(++attempts<13)setTimeout(check,7000);
+  else state.textContent='GitHub принял изменения. Страница ещё не обновилась. Проверьте её по ссылке чуть позже.';
+ }
+ setTimeout(check,4500);
+}
+function warning(parent,message){
+ const label=el('label','','confirm');
+ const input=el('input');input.type='checkbox';
+ label.append(input,el('span',message));parent.append(label);return input;
+}
+function publication(){
+ if(top!==self){dialog('Откройте редактор в отдельной вкладке');external('Открыть редактор','https://pavelrozanov.com/blog/editor/');return}
+ const title=$('title').value.trim(),updating=!!active.path;
+ if(!title||!editor.getText().trim()){
+  const needsTitle=!title;
+  dialog('Статья не готова',needsTitle?'Укажите название статьи.':'Добавьте текст статьи.');
+  action('Вернуться к статье',()=>{close();if(needsTitle)$('title').focus();else editor.commands.focus('end')},'back','pill blue');return;
+ }
+ if(updating&&!github.validPath(active.path)){dialog('Проверьте адрес','Откройте статью из раздела «На сайте».');return}
+ let html;
+ try{html=compose(false,true)}catch(e){dialog('Проверьте статью',e.message);return}
+ dialog(active.published?'Обновить статью':'Публикация');
+ const card=el('div','','review');
+ const info=el('div');info.append(el('b',title),el('small',$('kind').value+' · '+$('counts').textContent));
+ if(active.cover){const photo=el('img');photo.src=$('image').src;photo.alt='';card.append(photo)}
+ card.append(info);box.append(card);
+ let slug;
+ const path=()=>updating?active.path:slug.value.trim()+'/index.html';
+ const link=el('div','','url');
+ if(!updating){
+  slug=field('Адрес статьи',github.slug(title),'nazvanie-stati');slug.id='slug';
+  slug.autocapitalize='none';slug.spellcheck=false;slug.maxLength=80;
+  slug.oninput=()=>{
+   slug.value=slug.value.toLowerCase();
+   link.textContent=github.validPath(path())&&slug.value.trim()!=='reader'?github.address(path()).slice(8):'Используйте латинские буквы, цифры и дефис.';
+  };
+  slug.oninput();
+ }else link.textContent=github.address(path()).slice(8);
+ box.append(link);
+ const notes=editor.getText().split(/\n+/).filter(t=>/сюда вставить|придумать итоги|\bTODO\b|\bFIXME\b|\[заглушка\]/i.test(t));
+ const confirmations=[];
+ if(notes.length){
+  const alert=el('div','','warning');
+  alert.append(el('b','Похоже, осталась заметка для себя'));
+  for(const note of notes)alert.append(el('p',note.slice(0,200)));
+  action('К заметке',()=>{
+    close();
+    const target=all('.tiptap p,.tiptap h2,.tiptap h3,.tiptap li').find(n=>n.textContent.includes(notes[0].trim()));
+    target?.scrollIntoView({block:'center'});
+    if(target)editor.commands.focus(editor.view.posAtDOM(target,0));
+  },'back','textlink',alert);
+  confirmations.push(warning(alert,'Оставить заметки в опубликованной статье'));
+  box.append(alert);
+ }
+ const comparison=el('div');box.append(comparison);
+ const access=el('div');box.append(access);connect(access);
+ box.append(el('p','Страница станет доступна по ссылке и для поисковых систем.','help'));
+ const error=el('div');error.setAttribute('role','alert');box.append(error);
+ const row=el('div','','actions');box.append(row);
+ const label=active.published?'Обновить на сайте':'Опубликовать';
+ const submit=action(label,send,'share','pill blue',row);
+ const cancel=action('Отмена',close,null,'pill',row);
+ const status=el('p','','help');box.append(status);
+ let prior='',busy=false;
+ function available(){
+  submit.disabled=busy||confirmations.some(input=>!input.checked);
+ }
+ comparison.onchange=available;confirmations.forEach(input=>input.onchange=available);
+ function lock(on){
+  writing=on;busy=on;available();
+  for(const node of [cancel,modal.querySelector('.close'),slug,...confirmations,...access.querySelectorAll('input,button'),...box.querySelectorAll('.textlink, .warning button')]){
+   if(node)node.disabled=on;
+  }
+ }
+ async function inspect(){
+  busy=true;available();status.textContent='Сверяем версию с GitHub…';
+  comparison.replaceChildren();
+  try{
+   const fresh=await github.remote(active.path);
+   if(!comparison.isConnected||!modal.open)return;
+   readArticle(fresh.html,active.path);
+   prior=fresh.sha;
+   if(html===fresh.html){
+    status.textContent='Эта версия уже есть на GitHub.';
+    external('Открыть статью ↗',github.address(active.path),'textlink',comparison);
+    access.hidden=true;return;
+   }
+   if(!active.sha||prior!==active.sha){
+    const warn=el('div','','warning');
+    warn.append(el('b',active.sha?'На сайте есть другая версия':'Проверьте старый черновик'));
+    const group=el('details');group.open=true;group.append(el('summary','Сравнение с черновиком'));
+    differences(fresh.html,html,group);
+    warn.append(group);
+    action('Открыть свежую копию',()=>openOnline(active.path),'file','textlink',warn);
+    confirmations.push(warning(warn,'Я проверил различия и хочу заменить версию на сайте этим черновиком'));
+    comparison.append(warn);
+   }
+   status.textContent='';busy=false;available();
+  }catch(e){
+   if(!comparison.isConnected)return;
+   status.textContent='';
+   comparison.append(el('p',e.code===404?'Исходный файл не найден. Создайте копию статьи с новым адресом.':e.message,'error'));
+   action('Повторить проверку',inspect,null,'textlink',comparison);
+  }
+ }
+ if(updating)inspect();else available();
+ async function send(){
+  if(busy||writing||confirmations.some(input=>!input.checked))return;
+  error.replaceChildren();
+  const destination=path();
+  if(!github.validPath(destination)||(!updating&&destination===readerPath)){
+   error.append(el('p','Выберите свободный адрес из латинских букв, цифр и дефисов.','error'));slug?.focus();return;
+  }
+  const input=$('accessKey');
+  const token=input?.value.trim();
+  if(!github.connected()&&!/^github_pat_[a-zA-Z0-9_]+$/.test(token||'')){
+   error.append(el('p','Вставьте fine-grained токен GitHub.','error'));input?.focus();return;
+  }
+  lock(true);
+  status.textContent='Проверяем черновик…';
+  const id=active.id;
+  try{
+   const saved=await flush();
+   if(active.id!==id||destination!==(active.path||destination)||updating!==!!active.path)
+    throw Error('Черновик изменился в другой вкладке. Откройте публикацию ещё раз.');
+   if(!saved&&db)throw Error('Не удалось сохранить черновик. Скачайте резервную копию.');
+   if(!updating){
+    const entries=await github.catalog();
+    if(entries.some(entry=>entry.path===destination||entry.path===slug.value.trim()+'.html')){
+      throw Error('Этот адрес уже занят. Измените его или откройте статью из раздела «На сайте».');
+    }
+   }
+   if(updating&&!prior)throw Error('Сначала проверьте версию статьи.');
+   if(html!==compose(false,true))throw Error('Черновик изменился. Откройте публикацию ещё раз.');
+   status.textContent='Отправляем статью…';
+   const sha=await github.publish({path:destination,html,title,previous:prior,token});
+   if(input)input.value='';
+   Object.assign(active,{path:destination,sha,published:true,modified:false,sentAt:Date.now()});
+   markDirty();
+   const stored=await flush();
+   showNotice();renderDocs();
+   lock(false);result(destination,sha,stored);
+  }catch(e){
+   lock(false);status.textContent='';
+   error.append(el('p',e.message,'error'));
+   if(!github.connected()&&!$('accessKey')){access.replaceChildren();connect(access)}
+   if(e.code===401&&input)input.value='';
+   if(updating&&[409,422].includes(e.code)){
+    busy=true;available();
+    action('Проверить заново',publication,null,'textlink',error);
+   }
+  }
+ }
+}
+$('publish').onclick=publication;
+$('publishPreview').onclick=()=>{$('view').close();publication()};
+
 async function init(){
  try{
   paper=await fetch('paper.json').then(r=>r.json());
