@@ -66,10 +66,9 @@ nav .here{box-shadow:-2px 0 var(--blue);font-weight:700}
 .headings{min-width:0}
 .tag{gap:12px;color:var(--blue)}
 .tag:before{content:'';height:2px;width:31px;background:currentColor}
-.tag input{font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.125em;flex:1;padding:5px 0}
 textarea{display:block;resize:none;width:100%;overflow:hidden;padding:0}
-textarea:focus,.tag input:focus,.tiptap:focus{outline:none}
-textarea::placeholder,.tag input::placeholder{color:var(--muted);opacity:.75}
+textarea:focus,.tiptap:focus{outline:none}
+textarea::placeholder{color:var(--muted);opacity:.75}
 #title{font:400 clamp(50px,5vw,75px)/1.13 Cormorant,Georgia,serif;letter-spacing:-.046em;margin:6px 0 12px -2px;padding-bottom:.06em}
 #subtitle{color:var(--muted);font-size:18px;line-height:1.5;letter-spacing:-.01em}
 #cover{position:relative;padding:0;display:block;isolation:isolate;width:100%;background:var(--bg)}
@@ -163,10 +162,8 @@ dialog::backdrop,#shade{background:#1214204f}
 }
 @media(max-width:374px){#theme,header a{display:none}.statusbar{font-size:10px}}
 
-.tag select{border:1px solid var(--rule);padding:5px;border-radius:6px;color:var(--blue);font-weight:bold;font-size:13px}
-.tag input{width:100%;min-width:0}
-.tag:before{display:none}
-@media(max-width:500px){.tag input{font-size:10px}.tag select{font-size:12px}.tag{gap:7px}}
+.tag select{border:1px solid var(--rule);padding:6px 8px;border-radius:6px;color:var(--blue);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+@media(max-width:500px){.tag select{font-size:11px}.tag{gap:8px}.tag:before{width:25px}}
 
 #online,#export{width:100%;justify-content:flex-start;padding:10px;font-weight:400;font-size:13px;color:var(--muted);gap:10px}
 #notice{width:min(85%,820px);margin:16px auto 0;display:flex;align-items:center;padding:10px 12px;gap:8px;font-size:13px;color:var(--blue);background:var(--wash);border-radius:12px}

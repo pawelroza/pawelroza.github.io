@@ -110,7 +110,7 @@ const Anchors=Extension.create({
  }}}]
 });
 const kinds=['Ресерч','Экспириенс','Эссе'];
-const fields=['title','subtitle','kind','topic'];
+const fields=['title','subtitle','kind'];
 let editor,active,paper,db,docs=[],outline=[],dirty=false,serial=0,flushing=Promise.resolve(),opening=false,photoMode;
 const uuid=()=>crypto.randomUUID();
 const empty=()=>({id:uuid(),title:'',topic:'',kind:kinds[0],subtitle:'',cover:'',alt:'',content:'<p></p>',path:'',updated:0});
@@ -121,8 +121,12 @@ function readArticle(source,path=''){
  const d=empty();
  d.breaks=find('template#wordBreaks')?.content.textContent||'';
  d.published=!!path&&!find('meta[name=robots][content*="noindex"]');
- d.path=path;d.title=text(find('.hero h1'));d.subtitle=text(find('.hero .deck'));d.topic=a.dataset.topic??text(find('.hero .category'));
- const kind=a.dataset.kind;if(kinds.includes(kind))d.kind=kind;
+ d.path=path;d.title=text(find('.hero h1'));d.subtitle=text(find('.hero .deck'));
+ const label=text(find('.hero .category'));
+ const kind=a.dataset.kind||label;
+ if(kinds.includes(kind))d.kind=kind;
+ // Keep the original topic in older articles for round-trip compatibility.
+ d.topic=a.dataset.topic??(kinds.includes(label)?'':label);
  const photo=find('.hero img'),src=photo?.getAttribute('src');
  d.cover=imageOK(src)?src:src?.endsWith('orator.webp')?'voice':'';
  d.alt=photo?.getAttribute('alt')||'';
@@ -418,8 +422,7 @@ function compose(preview=false,asFinal=false){
    a.setAttribute(attr,new URL(a.getAttribute(attr),base+'/blog/reader/').href);
  }
  if(preview)find('#shareBtn').removeAttribute('title');
- const category=$('topic').value.trim();
- find('.category').textContent=category||kind;
+ find('.category').textContent=kind;
  const h=find('h1');h.textContent=title;
  if(title==='А рот ты размял?'){h.textContent='А рот ты ';h.append(el('span','размял?'))}
  find('.deck').textContent=deck;if(!deck)find('.deck').remove();
@@ -427,9 +430,13 @@ function compose(preview=false,asFinal=false){
  if(active.cover){photo.src=active.cover==='voice'?base+'/blog/reader/orator.webp':active.cover;photo.alt=active.alt;
   if(active.cover!=='voice')photo.setAttribute('style','mix-blend-mode:normal;filter:none;height:auto');}
  else {photo.remove();find('.hero').classList.add('no-art')}
- const meta=find('.meta');meta.lastChild.textContent=asFinal?kind:'Черновик';
- if(!category&&asFinal){meta.lastChild.remove();meta.lastElementChild.remove()}
- art.dataset.kind=kind;art.dataset.topic=category;art.setAttribute('aria-label',title);
+ if(asFinal){
+  const meta=find('.meta');
+  meta.lastChild.remove();meta.lastElementChild.remove();
+ }
+ art.dataset.kind=kind;
+ if(active.topic)art.dataset.topic=active.topic;
+ art.setAttribute('aria-label',title);
  const style=el('style', '.hero h1,.hero .deck,.hero .category{overflow-wrap:anywhere}.hero.no-art{display:block}.no-art .headline{display:block}article section img{max-width:100%;height:auto;display:block;margin:1.5em auto}article section a:not(.cite){color:var(--blue);text-decoration:underline;text-underline-offset:.2em}article section hr{border:0;border-bottom:1px solid var(--hair);margin:2em 0}article li>p,article blockquote>p{margin:0}article blockquote>p{font:inherit}article section{overflow-wrap:anywhere}.hero .meta{flex-wrap:wrap}'+(title.length>20?'.hero h1{font-size:clamp(34px,5vw,71px);line-height:1.02}':'')+(preview?'#shareBtn{display:none}':''));
  doc.head.append(style);
  const chunks=el('div');chunks.innerHTML=editor.getHTML();
