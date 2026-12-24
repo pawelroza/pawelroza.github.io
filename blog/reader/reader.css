@@ -281,3 +281,11 @@ aside.open nav a{padding-block:12px;font-size:15px}
  h1{font-size:52pt}
  h2,h3{break-after:avoid}
 }
+
+a.crumb{display:inline-flex;align-items:center;min-height:44px}
+a.crumb:hover{color:var(--blue)}
+@media(max-width:365px){
+ a.crumb{margin-left:7px;font-size:13px}
+ .tools{gap:0}
+ .tools .tool,#settingsBtn{width:37px}
+}

@@ -1,4 +1,5 @@
-// Fixed destination. Only the authenticated Contents PUT can write to the site.
+import {updateListing} from './listing.js?v=1';
+// Publish the article and the catalog together, using a single fast-forward.
 const api='https://api.github.com/repos/pawelroza/pawelroza.github.io/';
 const branch='main';
 const encoding=new TextEncoder();
@@ -35,14 +36,14 @@ function base64(source){
  for(let i=0;i<bytes.length;i+=16384)str+=String.fromCharCode(...bytes.subarray(i,i+16384));
  return btoa(str);
 }
-async function request(endpoint,{raw=false,body,token=''}={}){
+async function request(endpoint,{raw=false,body,token='',method=body?'POST':'GET'}={}){
  const headers={Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'};
  if(token)headers.Authorization='Bearer '+token;
  if(body)headers['Content-Type']='application/json';
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),body?60000:20000);
  try{
   const result=await fetch(api+endpoint,{
-   method:body?'PUT':'GET',headers,body:body?JSON.stringify(body):undefined,
+   method,headers,body:body?JSON.stringify(body):undefined,
    cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal
   });
   if(!result.ok){
@@ -77,11 +78,36 @@ export async function catalog(){
 export async function publish({path,html,title,previous,token}){
  const key=credential||token;
  if(!/^github_pat_[a-zA-Z0-9_]+$/.test(key))throw Error('Вставьте fine-grained токен GitHub, который начинается с github_pat_.');
- const payload={branch,content:base64(html),message:(previous?'Обновить статью «':'Опубликовать статью «')+title.trim().slice(0,100)+'»'};
- // Missing SHA means create only. GitHub rejects stale updates atomically.
- if(previous)payload.sha=previous;
- const data=await request(file(path),{body:payload,token:key});
- if(!data.content?.sha||data.content.path!=='blog/'+path)throw Error('Проверьте результат в разделе «На сайте».');
+ file(path);
+ const requestAsOwner=(endpoint,options={})=>request(endpoint,{...options,token:key});
+ const head=(await requestAsOwner('branches/'+branch)).commit;
+ const root=head.commit.tree.sha;
+ const listingPath='blog/index.html',articlePath='blog/'+path;
+ const [tree,index]=await Promise.all([
+  requestAsOwner('git/trees/'+root+'?recursive=1'),
+  requestAsOwner('contents/'+listingPath+'?ref='+head.sha,{raw:true})
+ ]);
+ if(tree.truncated||tree.sha!==root)throw Error('Не удалось проверить список статей. Повторите позже.');
+ const entries=new Map(tree.tree.map(e=>[e.path,e.sha]));
+ if(entries.get(listingPath)!==await version(index))throw Error('Каталог обновился. Повторите публикацию.');
+ if(previous){
+  if(entries.get(articlePath)!==previous)throw Object.assign(Error('Статья изменилась. Проверьте свежую версию.'),{code:409});
+ }else if(entries.has(articlePath)||entries.has(articlePath.replace('/index.html','.html'))){
+  throw Error('Этот адрес уже занят. Измените его или откройте статью из раздела «На сайте».');
+ }
+ const listing=await updateListing(index,html,new URL(address(path)).pathname);
+ async function blob(path,source){
+  const created=await requestAsOwner('git/blobs',{body:{encoding:'base64',content:base64(source)}});
+  if(created.sha!==await version(source))throw Error('Не удалось проверить загруженный файл.');
+  return {path,mode:'100644',type:'blob',sha:created.sha};
+ }
+ const article=await blob(articlePath,html);
+ const cards=await blob(listingPath,listing);
+ const next=await requestAsOwner('git/trees',{body:{base_tree:root,tree:[article,cards]}});
+ const message=(previous?'Обновить статью «':'Опубликовать статью «')+title.trim().slice(0,100)+'» и каталог';
+ const commit=await requestAsOwner('git/commits',{body:{message,tree:next.sha,parents:[head.sha]}});
+ const ref=await requestAsOwner('git/refs/heads/'+branch,{method:'PATCH',body:{sha:commit.sha,force:false}});
+ if(ref.object?.sha!==commit.sha)throw Error('Проверьте результат в разделе «На сайте».');
  credential=key;
- return data.content.sha;
+ return article.sha;
 }

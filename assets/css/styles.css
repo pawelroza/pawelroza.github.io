@@ -227,3 +227,10 @@ footer .icon { width: 1.3em; height: 1.3em }
   .fields { flex-direction: column; gap: 0 }
   .fields .dot { display: none }
 }
+
+.blog-link { display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--accent);padding:0 6px }
+.blog-link:hover { text-decoration:underline;text-underline-offset:5px }
+@media (max-width:370px) {
+  .controls { gap:6px }
+  .language-switch button { width:32px }
+}

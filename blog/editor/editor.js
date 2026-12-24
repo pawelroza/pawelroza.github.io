@@ -1,4 +1,4 @@
-import * as github from './github.js?v=pub1';
+import * as github from './github.js?v=blog1';
 import {Editor,StarterKit,TNode,Mark,Extension} from './tiptap.js';
 
 const $=id=>document.getElementById(id);
@@ -492,7 +492,7 @@ $('frame').onload=()=>{
    const a=e.target.closest('a');if(!a)return;
    const href=a.getAttribute('href');e.preventDefault();
    if(href.startsWith('#'))sub.getElementById(href.slice(1))?.scrollIntoView();
-   else if(hrefOK(href))window.open(href,'_blank','noopener,noreferrer');
+   else if(href==='/blog/'||hrefOK(href))window.open(href,'_blank','noopener,noreferrer');
  });
 };
 for(const id of ['desk','mobile'])$(id).onclick=()=>{
@@ -511,7 +511,7 @@ $('export').onclick=()=>{
  const wrap=el('label',' Убрать отметку «Черновик» и разрешить индексацию');wrap.prepend(final);box.append(wrap);
  const line=el('div','','actions');box.append(line);
  const make=()=>{
-  if(!/^(?:[a-z0-9][a-z0-9_-]*\/)?[a-z0-9][a-z0-9_-]*\.html$/.test(path.value)||path.value.startsWith('editor/'))throw Error('Используйте имя вроде voice.html или voice/index.html.');
+  if(!/^(?:[a-z0-9][a-z0-9_-]*\/)?[a-z0-9][a-z0-9_-]*\.html$/.test(path.value)||path.value.startsWith('editor/')||path.value==='index.html')throw Error('Используйте имя вроде voice.html или voice/index.html.');
   if(final.checked&&!$('title').value.trim())throw Error('Укажите название статьи.');
   return compose(false,final.checked);
  };
@@ -532,7 +532,7 @@ $('export').onclick=()=>{
    a.href=root+(editing?'edit/main/blog/'+file:'new/main/blog?filename='+encodeURIComponent(file));
    a.target='_blank';a.rel='noopener noreferrer';box.append(a,el('p','Файл на сайте — blog/'+file,'help'));
  },'share','pill',line);
- box.append(el('p','Для публикации нужен доступ к репозиторию. Стили и шрифты загружаются с pavelrozanov.com.','help'));
+ box.append(el('p','Ручной экспорт не обновляет каталог. Для автоматического добавления в блог используйте кнопку публикации в редакторе.','help'));
 };
 // Article publishing. Drafts remain in IndexedDB and never include the credential.
 const readerPath='reader/index.html';
@@ -676,6 +676,7 @@ function result(path,sha,saved){
  const state=busyLine('GitHub принял статью. Ждём обновления страницы…');
  const url=github.address(path);
  const link=external(url.replace('https://',''),url,'url');
+ external('Открыть блог ↗','/blog/');
  const actions=el('div','','actions');box.append(actions);
  action('Скопировать ссылку',async e=>{
   const b=e.currentTarget;
@@ -754,7 +755,7 @@ function publication(){
  }
  const comparison=el('div');box.append(comparison);
  const access=el('div');box.append(access);connect(access);
- box.append(el('p','Страница станет доступна по ссылке и для поисковых систем.','help'));
+ box.append(el('p','Статья появится в блоге и будет доступна для поисковых систем.','help'));
  const error=el('div');error.setAttribute('role','alert');box.append(error);
  const row=el('div','','actions');box.append(row);
  const label=active.published?'Обновить на сайте':'Опубликовать';
@@ -824,15 +825,10 @@ function publication(){
    if(active.id!==id||destination!==(active.path||destination)||updating!==!!active.path)
     throw Error('Черновик изменился в другой вкладке. Откройте публикацию ещё раз.');
    if(!saved&&db)throw Error('Не удалось сохранить черновик. Скачайте резервную копию.');
-   if(!updating){
-    const entries=await github.catalog();
-    if(entries.some(entry=>entry.path===destination||entry.path===slug.value.trim()+'.html')){
-      throw Error('Этот адрес уже занят. Измените его или откройте статью из раздела «На сайте».');
-    }
-   }
+
    if(updating&&!prior)throw Error('Сначала проверьте версию статьи.');
    if(html!==compose(false,true))throw Error('Черновик изменился. Откройте публикацию ещё раз.');
-   status.textContent='Отправляем статью…';
+   status.textContent='Обновляем статью и каталог…';
    const sha=await github.publish({path:destination,html,title,previous:prior,token});
    if(input)input.value='';
    Object.assign(active,{path:destination,sha,published:true,modified:false,sentAt:Date.now()});
@@ -857,7 +853,7 @@ $('publishPreview').onclick=()=>{$('view').close();publication()};
 
 async function init(){
  try{
-  paper=await fetch('paper.json').then(r=>r.json());
+  paper=await fetch('paper.json?v=blog1').then(r=>r.json());
   try{db=await openDB();docs=await loadDocs()}catch{db=null}
   if(docs.length)await switchTo(docs.find(d=>d.id===preference('active'))||docs[0]);
   else {

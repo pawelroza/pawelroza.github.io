@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Блог Павла Розанова</title>
+<meta name="description" content="Статьи Павла Розанова. Ресерч, личный опыт и эссе.">
+<link rel="canonical" href="https://pavelrozanov.com/blog/">
+<link rel="icon" href="/assets/brand/PR_05_cobalt.svg">
+<link rel="preload" href="/assets/fonts/cormorant/CormorantGaramond_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="blog.js?v=1"></script>
+<link rel="stylesheet" href="blog.css?v=1">
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 4.7A1.7 1.7 0 0 1 6.7 3h10.6A1.7 1.7 0 0 1 19 4.7V21l-7-4.8L5 21Z"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9.25 9.25 0 1 0 10 10Z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 1.8v2.3m0 15.8v2.3M1.8 12h2.3m15.8 0h2.3M4.8 4.8l1.6 1.6m11.2 11.2 1.6 1.6m0-14.4-1.6 1.6M6.4 17.6l-1.6 1.6"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header>
+ <div class="bar">
+  <a class="brand" href="/" aria-label="Павел Розанов — на главную">
+   <svg width="30" height="33" viewBox="0 0 250 275" aria-hidden="true" fill="currentColor">
+    <path d="M0 0 H160 C210 0 250 35 250 82 C250 129 210 163 160 163 H21 V275 H0 V143 H160 C199 143 229 116 229 82 C229 48 199 20 160 20 H0 Z"/>
+    <path d="M135 188 H163 L250 275 H223 Z"/>
+   </svg>
+   Павел Розанов
+  </a>
+  <div class="tools" hidden>
+   <button id="saved" aria-pressed="false" aria-label="На потом"><svg class="icon" aria-hidden="true"><use href="#bookmark"/></svg><span>На потом</span></button>
+   <button id="theme" aria-label="Сменить тему"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg></button>
+  </div>
+ </div>
+</header>
+<main>
+ <h1>Блог</h1>
+ <div class="filters" hidden>
+  <div role="group" aria-label="Тип статьи" id="kinds">
+   <button aria-pressed="true" data-kind="">Все</button>
+   <button aria-pressed="false" data-kind="Ресерч">Ресерч</button>
+   <button aria-pressed="false" data-kind="Экспириенс">Экспириенс</button>
+   <button aria-pressed="false" data-kind="Эссе">Эссе</button>
+  </div>
+  <label class="search">
+   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+   <input type="search" aria-label="Поиск по статьям" id="query" placeholder="Поиск по статьям" autocomplete="off">
+  </label>
+ </div>
+ <div id="list">
+<!-- articles:start -->
+  <article data-kind="Ресерч">
+   <div class="copy">
+    <div class="details"><span class="kind">Ресерч</span><time datetime="2026-12-24">24 декабря 2026</time><span class="minutes">5 мин чтения</span></div>
+    <h2><a href="/blog/reader/">А рот ты размял?</a></h2>
+    <p>О подготовке к выступлениям, пользе мычания и физике человеческого голоса.</p>
+    <div class="actions">
+     <span class="read" aria-hidden="true"><span>Читать статью</span><svg class="icon"><use href="#arrow"/></svg></span>
+     <button hidden class="keep" aria-label="Сохранить на потом" aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#bookmark"/></svg></button>
+    </div>
+   </div>
+   <img class="etch" src="/blog/reader/orator.webp" alt="" width="1536" height="1024" loading="lazy">
+  </article>
+<!-- articles:end -->
+ </div>
+ <section id="empty" hidden>
+  <h2></h2>
+  <p></p>
+  <button type="button" id="reset">Все статьи <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+ </section>
+ <div class="sr" role="status" id="status"></div>
+</main>
+<footer>
+ <a href="/">© Павел Розанов</a>
+ <a href="mailto:pa.rozanov@yandex.ru">pa.rozanov@yandex.ru</a>
+</footer>
+</body>
+</html>
