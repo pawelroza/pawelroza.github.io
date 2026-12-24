@@ -76,6 +76,11 @@ nav a[aria-current]:before{content:'';position:absolute;left:-1px;inset-block:4p
 .tocEnd a,footer a{display:flex;align-items:center;min-height:42px;gap:7px}
 article{min-width:0;width:min(100%,var(--measure));font:400 var(--size)/var(--line) var(--copy);overflow-wrap:anywhere;letter-spacing:0}
 article p{text-wrap:pretty}
+[data-align=justify] article section > p,
+[data-align=justify] article section > ul > li{
+ text-align:justify;text-align-last:start;text-wrap:wrap;
+ -webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3;
+}
 article p+p{margin-top:1em}
 section+section{margin-top:2.55em}
 article h2{font:400 2.45em/1.07 Cormorant,var(--serif);letter-spacing:-.036em;margin:0 0 .56em;text-wrap:balance;hyphens:auto}
@@ -144,6 +149,10 @@ canvas{display:block;width:100%;height:160px;background:repeating-linear-gradien
 .panel .panelHead,aside.open .panelHead{margin-right:-10px}
 .panelHead h2{font-size:19px;letter-spacing:-.025em}
 .group{margin:14px 0}
+#settings{display:flex;flex-direction:column}
+.options{overflow:auto;overscroll-behavior:contain;padding:0 4px;margin:0 -4px}
+.align button{gap:7px}
+.align .i{width:17px;height:17px}
 .caption,.row{font-size:14px;font-weight:700}
 .seg{display:flex;gap:6px;margin-top:7px}
 .seg button{border:1px solid var(--hair);border-radius:9px;min-height:40px;font-size:13px;flex:1;min-width:0;letter-spacing:-.01em}
@@ -223,8 +232,7 @@ aside.open nav a{padding-block:12px;font-size:15px}
  .meta{grid-column:1/3;margin-top:16px;gap:5px;font-size:12px}
  .layout{padding-top:30px}
  .panel,aside.open{width:100%!important;max-width:100%;top:auto;bottom:0;right:0;border-radius:21px 21px 0 0;border-bottom:0;border-inline:none;padding:8px 5.4% calc(10px + env(safe-area-inset-bottom));max-height:76dvh;box-shadow:0 -4px 38px #16152621}
- #settings{display:flex;flex-direction:column;max-height:min(74dvh,580px)}
- .options{overflow:auto;overscroll-behavior:contain;padding:0 3px;margin:0 -3px}
+ #settings{max-height:min(74dvh,610px)}
  .group{margin:8px 0}
  .compact{margin:0}
  .bottom{margin-top:4px;padding-top:8px}

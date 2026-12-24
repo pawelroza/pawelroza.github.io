@@ -9,8 +9,8 @@
  function read(key) { try {return JSON.parse(localStorage.getItem(key))} catch {return null} }
  function save(key,data) { try {localStorage.setItem(key,JSON.stringify(data));return true} catch {return false} }
  function inherited() {try {return localStorage.getItem('pr-theme')} catch {return null}}
- const defaults = () => ({theme:'auto',font:'lora',style:'mag',size:sm.matches?18:20,line:170,width:'normal',focus:false});
- const limits = {theme:['auto','paper','light','dark'],font:['lora','classic','manrope','system'],style:['book','mag','plain'],width:['slim','normal','wide']};
+ const defaults = () => ({theme:'auto',font:'lora',style:'mag',align:'left',size:sm.matches?18:20,line:170,width:'normal',focus:false});
+ const limits = {theme:['auto','paper','light','dark'],font:['lora','classic','manrope','system'],style:['book','mag','plain'],align:['left','justify'],width:['slim','normal','wide']};
  let prefs = defaults();
  const last = read(prefKey) || {};
  if (!last.theme && ['dark','light'].includes(inherited())) last.theme = inherited();
@@ -23,7 +23,7 @@
  }
  function apply(){
    palette();
-   for(const key of ['font','style','width','focus']) root.dataset[key]=prefs[key];
+   for(const key of ['font','style','align','width','focus']) root.dataset[key]=prefs[key];
    root.style.setProperty('--size',(prefs.size/16)+'rem');
    root.style.setProperty('--line',prefs.line/100);
  }
@@ -33,6 +33,26 @@
    const narrow = matchMedia('(max-width:1000px)');
    const sections=all('article section'), links=all('#outline nav a');
    const points=all('section > *');
+   // Optional article-specific hyphenation for browsers without a Russian dictionary.
+   const breaks = new Map(($('wordBreaks')?.content.textContent || '').split(/\s+/)
+     .map(word=>[word.replaceAll('-',''),word.replaceAll('-','\u00ad')]));
+   function alignText(){
+     for(const block of all('article section > p,article section > ul > li')){
+       const nodes=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);
+       while(nodes.nextNode()){
+         const node=nodes.currentNode;
+         let value=node.data.replaceAll('\u00ad','');
+         if(prefs.align==='justify'){
+           value=value.replace(/[а-яё]{7,}/gi,word=>{
+             const split=breaks.get(word.toLowerCase());
+             return split ? word[0]+split.slice(1) : word;
+           });
+         }
+         if(value!==node.data)node.data=value;
+       }
+     }
+   }
+   if(prefs.align==='justify')alignText();
    const instant=matchMedia('(prefers-reduced-motion: reduce)');
    const stateKey=articleKey+':last', markKey=articleKey+':pin';
    const header=document.querySelector('header');
@@ -151,6 +171,7 @@
    function change(key,val){
      const anchor=current();
      if(key==='reset')prefs=defaults();else prefs[key]=val;
+     if(key==='align'||key==='reset')alignText();
      apply();refresh();
      if(key!=='theme'){
        if(anchor.top && !['focus','reset'].includes(key)){
