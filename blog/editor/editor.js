@@ -1,4 +1,5 @@
-import * as github from './github.js?v=blog1';
+import * as github from './github.js?v=inbox1';
+import {keyStore,readKey,listIssues,readIssue} from './inbox.js?v=1';
 import {Editor,StarterKit,TNode,Mark,Extension} from './tiptap.js';
 
 const $=id=>document.getElementById(id);
@@ -109,7 +110,7 @@ const Anchors=Extension.create({
  default:null,parseHTML:n=>/^(?:ref\d+|experiment|hamlet|physics|warmup|coffee|result|sources|part-\d+)$/.test(n.id)?n.id:null
  }}}]
 });
-const kinds=['Ресерч','Экспириенс','Эссе'];
+const kinds=['Ресерч','Экспириенс','Эссе','Пятничный отчёт'];
 const fields=['title','subtitle','kind'];
 let editor,active,paper,db,docs=[],outline=[],dirty=false,serial=0,flushing=Promise.resolve(),opening=false,photoMode;
 const uuid=()=>crypto.randomUUID();
@@ -222,6 +223,7 @@ function markDirty(){
  updateOutline();
 }
 function renderDocs(){
+ showInbox();
  $('docs').replaceChildren();
  for(const d of docs){
    const b=action('',async()=>{if(d.id!==active.id)await switchTo(d);if(small.matches)fold(true)},'file','doc'+(d===active?' active':''),$('docs'));
@@ -851,6 +853,83 @@ function publication(){
 $('publish').onclick=publication;
 $('publishPreview').onclick=()=>{$('view').close();publication()};
 
+// Download incoming drafts without changing the open article. Opening an issue
+// creates an editable local copy. Subsequent refreshes never replace that copy.
+let readerKey=null, incoming=[], checking=false, checkedAt=0, syncState='', pageSize=5;
+const issueID=name=>'friday:'+name;
+function showInbox(){
+ const target=$('incoming');target.replaceChildren();
+ const enabled=Boolean(readerKey);
+ $('keySetup').hidden=enabled;
+ $('checkIssues').hidden=$('forgetKey').hidden=!enabled;
+ $('checkIssues').disabled=$('forgetKey').disabled=checking;
+ $('inboxStatus').textContent=syncState;
+ const pending=incoming.filter(item=>!docs.some(d=>d.id===issueID(item.name)));
+ $('toggle').classList.toggle('has-news',pending.length>0);
+ for(const item of pending.slice(0,pageSize)){
+  const b=action('',async()=>{
+   b.disabled=true;
+   try{
+    const article=item.article||await readIssue(readerKey,item.name);
+    const id=issueID(item.name);
+    const copy=docs.find(d=>d.id===id);
+    if(copy)await switchTo(copy);
+    else await switchTo({...empty(),...article,id},true);
+   }catch{toast('Не удалось открыть выпуск. Обновите черновики.')}
+   finally{b.disabled=false}
+  },'file','doc fresh',target);
+  const label=el('span');
+  label.append(el('b',item.article?.title||'Пятничный отчёт'),el('small',item.article?.subtitle||item.name.slice(0,10).split('-').reverse().join('.')));
+  b.append(label);
+ }
+ if(pending.length>pageSize)action('Показать ещё',()=>{pageSize+=5;showInbox()},null,'soft',target);
+ if(enabled&&!checking&&!syncState&&!pending.length)$('inboxStatus').textContent='Новых выпусков нет';
+}
+async function refreshInbox(force=false){
+ if(!readerKey||checking||(!force&&Date.now()-checkedAt<900000))return;
+ checking=true;syncState='Проверяю выпуски…';showInbox();
+ try{
+  const names=await listIssues();
+  const next=names.map(name=>incoming.find(i=>i.name===name)||{name});
+  const pending=next.filter(item=>!item.article&&!docs.some(d=>d.id===issueID(item.name)));
+  const results=await Promise.allSettled(pending.slice(0,5).map(async item=>{
+    item.article=await readIssue(readerKey,item.name);
+  }));
+  incoming=next;checkedAt=Date.now();
+  syncState=results.some(r=>r.status==='rejected')?'Не все выпуски загрузились. Повторите проверку.':'';
+ }catch{syncState='Нет связи с GitHub. Повторите проверку позже.'}
+ finally{checking=false;showInbox()}
+}
+$('checkIssues').onclick=()=>refreshInbox(true);
+$('keySetup').onclick=()=>$('inboxKey').click();
+$('inboxKey').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ $('keySetup').disabled=true;
+ try{
+  if(file.size>8192)throw Error('key');
+  readerKey=await readKey(await file.text());
+  try{await keyStore(readerKey);$('keyWarning').hidden=true}
+  catch{$('keyWarning').hidden=false}
+  await refreshInbox(true);
+ }catch{syncState='Ключ не подошёл. Выберите Friday-Editor-Key.txt.';showInbox()}
+ finally{$('keySetup').disabled=false}
+};
+$('forgetKey').onclick=async()=>{
+ if(checking)return;
+ try{await keyStore(null)}
+ catch{if($('keyWarning').hidden){toast('Не удалось удалить ключ из браузера');return}}
+ readerKey=null;incoming=[];syncState='Ключ удалён. Местные копии остались в этом браузере.';
+ $('keyWarning').hidden=true;showInbox();
+};
+async function initInbox(){
+ try{readerKey=await keyStore()}catch{}
+ showInbox();
+ if(location.hash==='#drafts'){fold(false);$('inbox').scrollIntoView({block:'nearest'})}
+ await refreshInbox();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshInbox()});
+ setInterval(()=>{if(!document.hidden)refreshInbox()},1800000);
+}
+
 async function init(){
  try{
   paper=await fetch('paper.json?v=blog1').then(r=>r.json());
@@ -862,6 +941,7 @@ async function init(){
     await switchTo(source,true);
   }
   for(const node of all('[inert]'))node.inert=false;
+  initInbox().catch(()=>toast('Не удалось подключить черновики.'));
   if(!db)toast('Хранилище недоступно. Скачайте HTML перед выходом.');
  }catch(e){status('Ошибка загрузки','error');toast('Не удалось открыть редактор. Перезагрузите страницу.');console.error(e)}
 }

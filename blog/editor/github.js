@@ -1,4 +1,4 @@
-import {updateListing} from './listing.js?v=1';
+import {updateListing} from './listing.js?v=inbox1';
 // Publish the article and the catalog together, using a single fast-forward.
 const api='https://api.github.com/repos/pawelroza/pawelroza.github.io/';
 const branch='main';

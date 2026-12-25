@@ -212,3 +212,14 @@ dialog::backdrop,#shade{background:#1214204f}
 @media(max-width:355px){#publish{padding:0 8px}#saved{max-width:79px}}
 #view .top #publishPreview{display:flex;margin-left:12px;min-height:36px}
 @media(max-width:450px){#view .top #publishPreview svg{display:none}#view .top{padding:0 10px}}
+
+#inbox{margin-bottom:18px;border-bottom:1px solid var(--rule);padding-bottom:12px}
+#keySetup{margin:12px 0 3px;width:100%;min-height:40px}
+#incoming{max-height:27vh;overflow-y:auto}
+#incoming:not(:empty){margin-top:8px}
+#incoming b,.has-news{color:var(--blue)}
+#inboxStatus:not(:empty),#inbox #keyWarning,#forgetKey{margin:5px 8px;color:var(--muted);font-size:12px;line-height:1.55}
+#forgetKey{font-weight:400;padding:0;min-height:27px}
+#forgetKey:hover{color:var(--blue)}
+#toggle.has-news{position:relative}
+#toggle.has-news:after{content:'';position:absolute;top:3px;right:2px;background:var(--blue);border:2px solid var(--bg);width:7px;height:7px;border-radius:100%}

@@ -26,7 +26,7 @@ export async function updateListing(index,html,href,now=new Date()){
  if(!find('article')||find('meta[name=robots][content*="noindex"]'))throw Error('Для публикации нужна готовая статья.');
  const title=find('.hero h1').textContent.trim(),deck=find('.hero .deck')?.textContent.trim();
  const kind=find('article').dataset.kind;
- if(!title||!['Ресерч','Экспириенс','Эссе'].includes(kind))throw Error('Проверьте название и тип статьи.');
+ if(!title||!['Ресерч','Экспириенс','Эссе','Пятничный отчёт'].includes(kind))throw Error('Проверьте название и тип статьи.');
  const words=[...doc.content.querySelectorAll('article section:not(#sources) > :is(p,h2,h3,ul,blockquote)')].map(el=>el.textContent).join(' ').trim().split(/\s+/).length;
  const minutes=Math.max(1,Math.ceil(words/210));
  const image=await thumbnail(find('.hero img')?.getAttribute('src'));

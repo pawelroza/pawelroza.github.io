@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-src 'self' about:; script-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Редактор · Павел Розанов</title>
 <link rel="icon" href="/assets/brand/PR_05_cobalt.svg">
-<link rel="stylesheet" href="style.css?v=kind2">
-<script type="module" src="editor.js?v=blog1"></script>
+<link rel="stylesheet" href="style.css?v=inbox1">
+<script type="module" src="editor.js?v=inbox1"></script>
 </head>
 <body>
 <header>
@@ -23,6 +23,15 @@
 </header>
 <div id="shade"></div>
 <aside inert>
+ <div id="inbox">
+  <div class="asidehead"><h2>Черновики</h2><button hidden id="checkIssues" class="soft">Обновить</button></div>
+  <div id="incoming"></div>
+  <button class="soft" id="keySetup" data-icon="upload">Подключить ключ</button>
+  <input id="inboxKey" type="file" hidden>
+  <p id="inboxStatus" role="status"></p>
+  <p hidden id="keyWarning">Ключ доступен только до закрытия вкладки.</p>
+  <button hidden id="forgetKey">Забыть ключ на устройстве</button>
+ </div>
  <div class="asidehead"><h2>Статьи</h2><button data-icon="plus" class="soft" id="new" title="Новая статья">Создать</button></div>
  <div id="docs"></div>
  <button id="online" data-icon="globe">На сайте</button>
@@ -33,7 +42,7 @@
  <nav id="outline" aria-label="Разделы статьи"></nav>
  <div class="grow"></div>
  <button id="export" data-icon="download">Экспорт HTML</button>
- <div class="local"><span data-icon="drive"></span>Черновики в этом браузере</div>
+ <div class="local"><span data-icon="drive"></span>Правки хранятся в этом браузере</div>
 </aside>
 <main inert>
  <div class="toolbar" aria-label="Форматирование" role="toolbar">
@@ -56,7 +65,7 @@
  <div class="paper">
   <div class="intro">
    <div class="headings">
-    <label class="tag"><select id="kind" aria-label="Тип статьи"><option>Ресерч</option><option>Экспириенс</option><option>Эссе</option></select></label>
+    <label class="tag"><select id="kind" aria-label="Тип статьи"><option>Ресерч</option><option>Экспириенс</option><option>Эссе</option><option>Пятничный отчёт</option></select></label>
     <textarea id="title" rows="1" maxlength="240" aria-label="Название статьи" placeholder="Название статьи"></textarea>
     <textarea id="subtitle" rows="1" maxlength="640" aria-label="Подзаголовок статьи" placeholder="Коротко о статье"></textarea>
    </div>
